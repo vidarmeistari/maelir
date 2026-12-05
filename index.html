@@ -24,7 +24,8 @@ input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--acc)}
 label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
 header{position:sticky;top:0;z-index:5;background:var(--hd);color:#e9fbfb;padding:10px max(4vw,12px)}
 .hrow{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
-.read{flex:1;display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.read{flex:1;display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
+.read span{overflow:hidden;text-overflow:ellipsis}
 .read b{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
 .read span{color:#9FB3C8;font-size:14px}
 .brand{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;flex:none}
@@ -50,11 +51,17 @@ h2{font-size:18px;margin:0 0 8px}
 .chips.cat button.on{background:var(--acc2);color:#fff}
 .chips button small{opacity:.7;margin-left:6px;font-weight:600}
 .entries{list-style:none;margin:0;padding:0}
-.entries li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.entries li{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .entries li:first-child{border-top:0}
 .entries .n{color:var(--mut);font-size:13px}
 .entries .v{font-weight:700;font-size:18px}
 .entries .c{color:var(--mut);font-size:14px;text-align:right;white-space:nowrap}
+.qn{display:flex;align-items:center;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.qn button{min-height:40px;min-width:38px;padding:0;background:none;color:var(--acc);font-size:20px;border-radius:0}
+.qn b{min-width:30px;text-align:center;font-variant-numeric:tabular-nums}
+.qn.many{box-shadow:inset 0 0 0 2px var(--acc2)}
+.qn.many b{color:var(--acc2)}
+@media(max-width:400px){.entries .v{font-size:16px}.qn button{min-width:34px}}
 .entries li.new{animation:hl 1.2s}
 @keyframes hl{from{background:color-mix(in srgb,var(--acc2) 22%,transparent)}to{background:none}}
 @media(prefers-reduced-motion:reduce){.entries li.new{animation:none}}
@@ -83,7 +90,7 @@ td.mut{color:var(--mut)}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(520px,94vw);padding:16px}
 dialog::backdrop{background:#0008}
 textarea{width:100%;min-height:160px;font:13px/1.4 monospace;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
-@media(max-width:520px){.read b{font-size:28px}.rm{grid-template-columns:minmax(0,1fr) 80px auto auto}}
+@media(max-width:520px){.read b{font-size:26px}.brand span{display:none}.rm{grid-template-columns:minmax(0,1fr) 80px auto auto}}
 </style>
 </head>
 <body>
@@ -106,9 +113,9 @@ const OP_LIMIT=2; // op undir 2 m² dragast ekki frá; af stærri dregst aðeins
 const CATS={
   vegg:{nm:'Veggir',how:'len',help:'Mældu hvern vegg (lengd). Flatarmál = lengd × lofthæð. Flatarmálshamur skráir vegg með annarri hæð.'},
   loft:{nm:'Loft',how:'area',help:'Flatarmálshamur, eða tvær lengdir í röð (lengd og breidd).'},
-  uthorn:{nm:'Úthorn',how:'lm',help:'Mældu hvert úthorn á fætur öðru (lengd í metrum).'},
-  list:{nm:'Innhorn',how:'lm',help:'Mældu hvert innhorn á fætur öðru (lengd í metrum).'},
-  op:{nm:'Hurðir / gluggar',how:'area',help:'Flatarmálshamur eða breidd + hæð. Op undir 2 m² dragast ekki frá; af stærri opum dregst aðeins það sem er umfram 2 m².'},
+  uthorn:{nm:'Úthorn',how:'lm',help:'Mældu hvert úthorn á fætur öðru (lengd í metrum). Sama lengd oft? Ýttu á + á línunni.'},
+  list:{nm:'Innhorn',how:'lm',help:'Mældu hvert innhorn á fætur öðru (lengd í metrum). Sama lengd oft? Ýttu á + á línunni.'},
+  op:{nm:'Hurðir / gluggar',how:'area',help:'Flatarmálshamur eða breidd + hæð. Op undir 2 m² dragast ekki frá; af stærri opum dregst aðeins það sem er umfram 2 m². Margir eins? Ýttu á + á línunni.'},
   annad:{nm:'Annar flötur',how:'area',help:'Flatarmálshamur eða tvær lengdir.'}
 };
 const DEF={coats:{vegg:2,loft:2},spread:{vegg:8,loft:8}};
@@ -150,15 +157,17 @@ function entArea(p,e){
   if(e.cat==='uthorn'||e.cat==='list')return e.a;
   return e.a*(e.b||0);
 }
+/* entArea er fyrir eitt stykki; fjöldi (e.n) margfaldast í calcRoom */
 const opDed=a=>Math.max(0,a-OP_LIMIT);
+const N=e=>Math.max(1,Math.round(+e.n||1));
 const ZERO=()=>({wallsGross:0,opN:0,opArea:0,opDed:0,walls:0,ceil:0,ceilSkip:0,uthorn:0,list:0,annad:0,noH:0});
 function calcRoom(p,r){
   const c=ZERO();
   for(const e of p.entries){
     if(e.room!==r.id)continue;
-    const a=entArea(p,e);
+    const a1=entArea(p,e),n=N(e),a=a1*n;
     if(e.cat==='vegg'){c.wallsGross+=a;if(!e.b&&!Hof(p,r))c.noH++}
-    else if(e.cat==='op'){c.opN++;c.opArea+=a;c.opDed+=opDed(a)}
+    else if(e.cat==='op'){c.opN+=n;c.opArea+=a;c.opDed+=opDed(a1)*n}
     else if(e.cat==='loft'){if(r.ceil)c.ceil+=a;else c.ceilSkip+=a}
     else c[e.cat]+=a;
   }
@@ -229,11 +238,13 @@ document.addEventListener('focusin',e=>{if(e.target.matches('input[data-m]'))set
 document.addEventListener('focusout',e=>{if(e.target===target)setTimeout(()=>{if(document.activeElement!==target)setTarget(null)},150)});
 function hint(){
   const h=$('hint');
+  if(target&&!document.body.contains(target))target=null;
   if(target){h.innerHTML='Næsta mæling fer í: <b>'+esc(target.dataset.lbl)+'</b>';return}
   if(cur){const r=cur.p.rooms.find(x=>x.id===cur.p.cur.room);h.innerHTML=r?'Mæli <b>'+esc(CATS[cur.p.cur.cat].nm)+'</b> í <b>'+esc(r.name)+'</b>':'Skráðu rými til að byrja';return}
   h.textContent=navigator.bluetooth?'Veldu verk til að mæla.':'Opnaðu síðuna í Chrome á Android til að tengja mælinn.';
 }
 function measure(kind,vals){
+  vals=vals.map(v=>Math.round(v*1000)/1000);
   if(target&&document.body.contains(target)){
     const el=target;el.value=f(vals[0],3);el.dispatchEvent(new Event('change',{bubbles:true}));
     toast(el.dataset.lbl+': '+f(vals[0],3)+' m');el.blur();setTarget(null);return;
@@ -333,7 +344,7 @@ function vMeasure(p){
      <div class="row"><h2 class="sp" style="margin:0">${esc(C.nm)} – ${esc(r.name)}</h2><span class="m2">${unitTot(cat,rc,ents)}</span></div>
      <p class="sub" style="font-size:13px;margin:4px 0 8px">${C.help}</p>
      ${pending?`<p class="pend">Fyrri hlið: ${f(pending,3)} m – mældu hina hliðina <button class="del" id="pc">Hætta við</button></p>`:''}
-     <ol class="entries">${ents.slice().reverse().map((e,i)=>`<li class="${e.id===cur.lastId?'new':''}"><span class="n">${ents.length-i}</span><span class="v">${entLabel(e)}</span><span class="c">${entCalc(p,e)}</span><button class="del" data-del="${e.id}" aria-label="Eyða">✕</button></li>`).join('')||'<li class="empty" style="display:block">Ekkert mælt enn – mældu núna.</li>'}</ol>
+     <ol class="entries">${ents.slice().reverse().map((e,i)=>`<li class="${e.id===cur.lastId?'new':''}"><span class="n">${ents.length-i}</span><span class="v">${entLabel(e)}</span><span class="c">${entCalc(p,e)}</span><span class="qn${N(e)>1?' many':''}"><button data-qn="${e.id}" data-d="-1" aria-label="Fækka">−</button><b>×${N(e)}</b><button data-qn="${e.id}" data-d="1" aria-label="Fjölga">+</button></span><button class="del" data-del="${e.id}" aria-label="Eyða">✕</button></li>`).join('')||'<li class="empty" style="display:block">Ekkert mælt enn – mældu núna.</li>'}</ol>
      <div class="row" style="margin-top:10px"><input class="num sp" id="man" inputmode="decimal" placeholder="${C.how==='area'?'B og H, t.d. 0,9 2,1':'Lengd, t.d. 3,45'}"><button class="sec" id="manB">Skrá</button></div>
     </div>`:''}
     <div class="card"><div class="big"><b>${f(t.walls,1)}</b><span>m² veggir nettó</span><b style="margin-left:10px">${f(t.ceil,1)}</b><span>m² loft</span></div>
@@ -345,6 +356,7 @@ function vMeasure(p){
     app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{p.cur.cat=b.dataset.cat;pending=null;up();draw()});
     app.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{p.cur.room=b.dataset.room;pending=null;up();draw()});
     app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{p.entries=p.entries.filter(e=>e.id!==b.dataset.del);up();draw()});
+    app.querySelectorAll('[data-qn]').forEach(b=>b.onclick=()=>{const e=p.entries.find(x=>x.id===b.dataset.qn);if(!e)return;const n=N(e)+(+b.dataset.d);if(n<1)return;if(n===1)delete e.n;else e.n=n;up();cur.lastId=null;draw()});
     if($('pc'))$('pc').onclick=()=>{pending=null;draw()};
     if($('ceilOn'))$('ceilOn').onclick=()=>{r.ceil=true;up();draw()};
     if($('manB')){
@@ -361,15 +373,15 @@ function vMeasure(p){
 }
 function entLabel(e){return e.b?f(e.a,2)+' × '+f(e.b,2):f(e.a,3)+' m'}
 function entCalc(p,e){
-  const a=entArea(p,e);
-  if(e.cat==='uthorn'||e.cat==='list')return'';
-  if(e.cat==='op'){const d=opDed(a);return f(a,2)+' m² · '+(d?'−'+f(d,2):'ekki frádr.')}
+  const a=entArea(p,e),n=N(e);
+  if(e.cat==='uthorn'||e.cat==='list')return n>1?'= '+f(a*n,2)+' lm':'';
+  if(e.cat==='op'){const d=opDed(a);return d?'−'+f(d*n,2)+' m²':'ekki frádr.'}
   if(e.cat==='vegg'&&!e.b&&!a)return'vantar lofthæð';
-  return f(a,2)+' m²';
+  return f(a*n,2)+' m²';
 }
 function unitTot(cat,rc,ents){
   if(cat==='vegg')return f(rc.wallsGross,2)+' m²';
-  if(cat==='op')return ents.length+' stk · −'+f(rc.opDed,2)+' m²';
+  if(cat==='op')return rc.opN+' stk · −'+f(rc.opDed,2)+' m²';
   if(cat==='loft')return f(rc.ceil+rc.ceilSkip,2)+' m²';
   if(cat==='uthorn'||cat==='list')return f(rc[cat],2)+' lm';
   return f(rc.annad,2)+' m²';
@@ -389,7 +401,7 @@ function vSheet(p){
   </table></div>
   <div class="card"><h2>Hurðir og gluggar</h2><p class="sub" style="font-size:13px">Op undir ${OP_LIMIT} m² dragast ekki frá. Af stærri opum dregst aðeins það sem er umfram ${OP_LIMIT} m².</p>
    ${ops.length?`<div class="scroll"><table><tr><th>Rými</th><th>Stærð</th><th>m²</th><th>Frádráttur</th></tr>
-   ${p.rooms.flatMap(r=>ops.filter(e=>e.room===r.id).map(e=>{const a=entArea(p,e);return`<tr><td>${esc(r.name)}</td><td>${f(e.a,2)} × ${f(e.b,2)}</td><td>${f(a)}</td><td>${opDed(a)?'−'+f(opDed(a)):'–'}</td></tr>`})).join('')}
+   ${p.rooms.flatMap(r=>ops.filter(e=>e.room===r.id).map(e=>{const a=entArea(p,e),n=N(e);return`<tr><td>${esc(r.name)}</td><td>${f(e.a,2)} × ${f(e.b,2)}${n>1?' <b>×'+n+'</b>':''}</td><td>${f(a*n)}</td><td>${opDed(a)?'−'+f(opDed(a)*n):'–'}</td></tr>`})).join('')}
    <tr class="sum"><td>${t.opN} op</td><td></td><td>${f(t.opArea)}</td><td>−${f(t.opDed)}</td></tr></table></div>`:'<div class="empty">Engin op skráð.</div>'}
   </div>
   <div class="card"><h2>Efnisáætlun</h2>
@@ -429,7 +441,7 @@ function exportObj(p){
   }
   const t=calcProject(p);
   return{app:'maelir',v:2,exported:new Date().toISOString(),project:{name:p.name,address:p.address,H:num(p.H)},opRule:{limit:OP_LIMIT},
-    rooms:p.rooms.map(r=>({name:r.name,H:num(r.H)||num(p.H),ceil:!!r.ceil,entries:p.entries.filter(e=>e.room===r.id).map(e=>e.b?{cat:e.cat,a:e.a,b:e.b}:{cat:e.cat,a:e.a})})),
+    rooms:p.rooms.map(r=>({name:r.name,H:num(r.H)||num(p.H),ceil:!!r.ceil,entries:p.entries.filter(e=>e.room===r.id).map(e=>Object.assign({cat:e.cat,a:e.a},e.b?{b:e.b}:{},N(e)>1?{n:N(e)}:{}))})),
     totals:{wallsGross:r2(t.wallsGross),walls:r2(t.walls),ceil:r2(t.ceil),uthorn:r2(t.uthorn),list:r2(t.list),annad:r2(t.annad),openings:t.opN,openingsArea:r2(t.opArea),deduction:r2(t.opDed)},
     paint:paint(t).map(x=>({name:x.nm,m2:r2(x.m2),coats:x.coats,spread:x.spread,litres:r2(x.l)})),lines};
 }

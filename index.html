@@ -13,14 +13,14 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Barlow",system-ui,sans-serif;overflow-x:clip;padding-bottom:40px}
 button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-radius:11px;border:0;background:var(--acc);color:#fff;cursor:pointer}
 button.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-button.ghost{background:none;color:var(--acc);padding:0 8px}
 button.del{background:none;color:var(--bad);padding:0 8px}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select{font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input{font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 input.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 input.act{border-color:var(--acc2);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc2) 30%,transparent)}
+input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--acc)}
 label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
-/* Haus með mælaskjá */
 header{position:sticky;top:0;z-index:5;background:var(--hd);color:#e9fbfb;padding:10px max(4vw,12px)}
 .hrow{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
 .read{flex:1;display:flex;align-items:baseline;gap:6px;white-space:nowrap}
@@ -29,41 +29,56 @@ header{position:sticky;top:0;z-index:5;background:var(--hd);color:#e9fbfb;paddin
 .bt{display:flex;align-items:center;gap:7px;background:#1b2f35;color:#e9fbfb;min-height:40px;font-size:14px}
 .bt i{width:10px;height:10px;border-radius:50%;background:#6c7f84}
 .bt.on i{background:#39d07a}.bt.wait i{background:#f5b82e}
-.hint{max-width:760px;margin:6px auto 0;font-size:13px;color:#9fc4c7;min-height:18px}
-main{max-width:760px;margin:0 auto;padding:14px max(4vw,12px)}
+.hint{max-width:760px;margin:6px auto 0;font-size:14px;color:#9fc4c7;min-height:20px}
+.hint b{color:#fff}
+main{max-width:760px;margin:0 auto;padding:12px max(4vw,12px)}
 h1{font-size:26px;line-height:1.1;margin:6px 0 4px}
 h2{font-size:18px;margin:0 0 8px}
-.sub{color:var(--mut);margin:0 0 14px}
+.sub{color:var(--mut);margin:0 0 12px}
 .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sp{flex:1}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.list a,.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.lab{font-size:13px;color:var(--mut);margin:0 0 6px;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.chips button{flex:none;min-height:46px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);scroll-snap-align:start;white-space:nowrap}
+.chips button.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.chips.cat button.on{background:var(--acc2);color:#fff}
+.chips button small{opacity:.7;margin-left:6px;font-weight:600}
+.entries{list-style:none;margin:0;padding:0}
+.entries li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.entries li:first-child{border-top:0}
+.entries .n{color:var(--mut);font-size:13px}
+.entries .v{font-weight:700;font-size:18px}
+.entries .c{color:var(--mut);font-size:14px;text-align:right;white-space:nowrap}
+.entries li.new{animation:hl 1.2s}
+@keyframes hl{from{background:color-mix(in srgb,var(--acc2) 22%,transparent)}to{background:none}}
+@media(prefers-reduced-motion:reduce){.entries li.new{animation:none}}
+.big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.big b{font-size:30px;font-weight:800}
+.big span{color:var(--mut)}
+.warn{background:color-mix(in srgb,#f5b82e 18%,var(--card));border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.pend{color:var(--acc2);font-weight:600;margin:4px 0 0}
+.list a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
 .list a:first-child{border-top:0}
-.li small,.list small{color:var(--mut)}
+.list small{color:var(--mut)}
 .m2{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
-.tot div{background:var(--bg);border-radius:10px;padding:10px}
-.tot b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
-.tot span{font-size:13px;color:var(--mut)}
-.it{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr)) auto;gap:6px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}
-.it .r{font-size:13px;color:var(--mut);grid-column:1/-1;text-align:right;margin-top:-2px}
-.recent{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}
-.recent button{flex:none;min-height:36px;font-size:14px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.rm{display:grid;grid-template-columns:minmax(0,1fr) 92px auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rm .ck{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mut);margin:0}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 td,th{padding:7px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
 td:first-child,th:first-child{text-align:left;white-space:normal}
 th{font-size:13px;color:var(--mut);font-weight:600;border-top:0}
 tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
+td.mut{color:var(--mut)}
+.scroll{overflow-x:auto}
 .back{display:inline-flex;align-items:center;color:var(--acc);text-decoration:none;font-weight:600;min-height:40px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--hd);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--hd);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
 .toast.v{opacity:1}
-.empty{color:var(--mut);padding:8px 0}
+.empty{color:var(--mut);padding:6px 0}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(520px,94vw);padding:16px}
 dialog::backdrop{background:#0008}
 textarea{width:100%;min-height:160px;font:13px/1.4 monospace;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
-@media(max-width:520px){.it{grid-template-columns:repeat(3,minmax(0,1fr)) auto}.it .nm{grid-column:1/-1}.read b{font-size:28px}}
+@media(max-width:520px){.read b{font-size:28px}.rm{grid-template-columns:minmax(0,1fr) 80px auto auto}}
 </style>
 </head>
 <body>
@@ -72,61 +87,91 @@ textarea{width:100%;min-height:160px;font:13px/1.4 monospace;border-radius:10px;
 <div class="read"><b id="rv">–</b><span id="ru">m</span></div>
 <button class="bt" id="bt"><i></i><span id="btT">Tengja mæli</span></button>
 </div>
-<div class="hint" id="hint">Ýttu á reit og mældu – talan fer beint í reitinn.</div>
+<div class="hint" id="hint"></div>
 </header>
 <main id="app"></main>
 <div class="toast" id="toast"></div>
 <dialog id="dlg"></dialog>
 <script>
 {
-/* ---------- Gögn ---------- */
+/* ---------- Grunnur ---------- */
 const KEY='maelir_v1';
-const TYPES={vegg:'Auka veggflötur',loft:'Auka loftflötur',op:'Gluggi / hurð (dregst frá)',list:'Listar / kverkar (lm)',annad:'Annar flötur'};
-const DEF={coats:{vegg:2,loft:2,golf:2},spread:{vegg:8,loft:8,golf:6}};
+const OP_LIMIT=2; // op undir 2 m² dragast ekki frá; af stærri dregst aðeins það sem er umfram 2 m²
+const CATS={
+  vegg:{nm:'Veggir',how:'len',help:'Mældu hvern vegg (lengd). Flatarmál = lengd × lofthæð. Flatarmálshamur skráir vegg með annarri hæð.'},
+  loft:{nm:'Loft',how:'area',help:'Flatarmálshamur, eða tvær lengdir í röð (lengd og breidd).'},
+  uthorn:{nm:'Úthorn',how:'lm',help:'Mældu hvert úthorn á fætur öðru (lengd í metrum).'},
+  op:{nm:'Hurðir / gluggar',how:'area',help:'Flatarmálshamur eða breidd + hæð. Op undir 2 m² dragast ekki frá; af stærri opum dregst aðeins það sem er umfram 2 m².'},
+  list:{nm:'Listar / kverkar',how:'lm',help:'Lengdarmetrar.'},
+  annad:{nm:'Annar flötur',how:'area',help:'Flatarmálshamur eða tvær lengdir.'}
+};
+const DEF={coats:{vegg:2,loft:2},spread:{vegg:8,loft:8}};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
 if(!S)S={projects:[],settings:structuredClone(DEF)};
 S.settings=Object.assign(structuredClone(DEF),S.settings||{});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Gat ekki vistað í símanum')}};
-const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
 const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
 const f=(n,d=2)=>(Math.round(n*10**d)/10**d).toLocaleString('is-IS',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
-const fin=(v,d=3)=>v===''||v==null?'':f(num(v),d);
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('v');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('v'),2200)}
+const fin=(v,d=3)=>v===''||v==null||v===0?'':f(num(v),d);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('v');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('v'),2600)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Gat ekki vistað í símanum')}};
+
+/* Flutningur úr fyrstu útgáfu (herbergi með L/B/H) */
+for(const p of S.projects){
+  if(p.entries)continue;
+  p.entries=[];p.H=p.H||'';p.cur={cat:'vegg',room:p.rooms[0]?.id||null};
+  for(const r of p.rooms){
+    const L=num(r.L),B=num(r.B),ts=Date.now();
+    if(num(r.H)){r.H=num(r.H)}else r.H='';
+    if(L&&B){for(const x of[L,B,L,B])p.entries.push({id:uid(),room:r.id,cat:'vegg',a:x,ts});p.entries.push({id:uid(),room:r.id,cat:'loft',a:L,b:B,ts})}
+    for(const i of r.items||[])for(let k=0;k<(num(i.n)||1);k++){
+      const c=i.type==='op'?'op':i.type==='list'?'list':i.type==='loft'?'loft':i.type==='vegg'?'vegg':'annad';
+      p.entries.push(c==='list'?{id:uid(),room:r.id,cat:c,a:num(i.a),ts}:{id:uid(),room:r.id,cat:c,a:num(i.a),b:num(i.b),ts});
+    }
+    r.ceil=r.ceil!==false;delete r.L;delete r.B;delete r.items;delete r.floor;
+  }
+}
+save();
 
 /* ---------- Útreikningur ---------- */
-function calcRoom(r){
-  const L=num(r.L),B=num(r.B),H=num(r.H);
-  let walls=2*(L+B)*H, ceil=L*B, floor=r.floor?L*B:0, op=0, list=0, other=0;
-  for(const i of r.items||[]){
-    const a=num(i.a),b=num(i.b),n=num(i.n)||1;
-    if(i.type==='vegg')walls+=a*b*n;
-    else if(i.type==='loft')ceil+=a*b*n;
-    else if(i.type==='op')op+=a*b*n;
-    else if(i.type==='list')list+=a*n;
-    else other+=a*b*n;
+const Hof=(p,r)=>num(r?.H)||num(p.H);
+function entArea(p,e){
+  const r=p.rooms.find(x=>x.id===e.room);
+  if(e.cat==='vegg')return e.b?e.a*e.b:e.a*Hof(p,r);
+  if(e.cat==='uthorn'||e.cat==='list')return e.a;
+  return e.a*(e.b||0);
+}
+const opDed=a=>Math.max(0,a-OP_LIMIT);
+const ZERO=()=>({wallsGross:0,opN:0,opArea:0,opDed:0,walls:0,ceil:0,ceilSkip:0,uthorn:0,list:0,annad:0,noH:0});
+function calcRoom(p,r){
+  const c=ZERO();
+  for(const e of p.entries){
+    if(e.room!==r.id)continue;
+    const a=entArea(p,e);
+    if(e.cat==='vegg'){c.wallsGross+=a;if(!e.b&&!Hof(p,r))c.noH++}
+    else if(e.cat==='op'){c.opN++;c.opArea+=a;c.opDed+=opDed(a)}
+    else if(e.cat==='loft'){if(r.ceil)c.ceil+=a;else c.ceilSkip+=a}
+    else c[e.cat]+=a;
   }
-  if(!r.ceil)ceil=0;
-  return{wallsGross:walls,op,walls:Math.max(0,walls-op),ceil,floor,list,other,perim:2*(L+B)};
+  c.walls=Math.max(0,c.wallsGross-c.opDed);
+  return c;
 }
-function calcProject(p){
-  const t={walls:0,op:0,ceil:0,floor:0,list:0,other:0};
-  for(const r of p.rooms){const c=calcRoom(r);for(const k in t)t[k]+=c[k]}
-  return t;
-}
+function calcProject(p){const t=ZERO();for(const r of p.rooms){const c=calcRoom(p,r);for(const k in t)t[k]+=c[k]}return t}
 function paint(t){
   const s=S.settings,o=[];
   const add=(k,nm,m2)=>{if(m2>0)o.push({k,nm,m2,coats:s.coats[k],spread:s.spread[k],l:m2*s.coats[k]/s.spread[k]})};
-  add('vegg','Veggir',t.walls+t.other);add('loft','Loft',t.ceil);add('golf','Gólf',t.floor);
+  add('vegg','Veggir',t.walls+t.annad);add('loft','Loft',t.ceil);
   return o;
 }
 
 /* ---------- Bluetooth ---------- */
 const SVC='02a6c0d0-0451-4000-b000-fb3210111989',CHR='02a6c0d1-0451-4000-b000-fb3210111989';
 const SYNC=new Uint8Array([0xC0,0x55,0x02,0x01,0x00,0x1A]);
-let dev=null,want=false,vol=[],recent=[];
+let dev=null,want=false;
+const short=n=>(n||'GLM').replace(/^GLM\s*/,'GLM ');
 function btState(c,t){$('bt').className='bt '+c;$('btT').textContent=t}
 async function link(){
   btState('wait','Tengist…');
@@ -135,195 +180,214 @@ async function link(){
   ch.addEventListener('characteristicvaluechanged',e=>packet(new Uint8Array(e.target.value.buffer)));
   await ch.startNotifications();
   await ch.writeValue(SYNC);
-  btState('on',(dev.name||'GLM').replace(/^GLM\s*/,'GLM '));
+  btState('on',short(dev.name));
   try{await navigator.wakeLock?.request('screen')}catch(e){}
 }
 async function connect(){
   if(!navigator.bluetooth){toast('Opnaðu í Chrome á Android');return}
-  if(dev?.gatt?.connected){dev.gatt.disconnect();want=false;btState('','Tengja mæli');return}
+  if(dev?.gatt?.connected){want=false;dev.gatt.disconnect();btState('','Tengja mæli');return}
   try{
-    if(!dev){
-      dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:'GLM'}],optionalServices:[SVC]});
-      dev.addEventListener('gattserverdisconnected',lost);
-    }
+    if(!dev){dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:'GLM'}],optionalServices:[SVC]});dev.addEventListener('gattserverdisconnected',lost)}
     want=true;await link();
   }catch(e){btState('','Tengja mæli');if(e.name!=='NotFoundError')toast('Tenging mistókst: '+e.message)}
 }
 async function lost(){
   if(!want){btState('','Tengja mæli');return}
   btState('wait','Samband rofnaði…');
-  for(let i=0;i<4&&want;i++){
-    await new Promise(r=>setTimeout(r,1500+i*1500));
-    try{await link();return}catch(e){}
-  }
+  for(let i=0;i<4&&want;i++){await new Promise(r=>setTimeout(r,1500+i*1500));try{await link();return}catch(e){}}
   btState('','Tengja aftur');
 }
 $('bt').addEventListener('click',connect);
-// Endurtenging við áður valinn mæli ef vafrinn leyfir
-(async()=>{try{const d=(await navigator.bluetooth?.getDevices?.())||[];const g=d.find(x=>/GLM/.test(x.name||''));if(g){dev=g;dev.addEventListener('gattserverdisconnected',lost);btState('','Tengja '+(g.name||'mæli').replace(/^GLM\s*/,'GLM '))}}catch(e){}})();
+(async()=>{try{const d=(await navigator.bluetooth?.getDevices?.())||[];const g=d.find(x=>/GLM/.test(x.name||''));if(g){dev=g;dev.addEventListener('gattserverdisconnected',lost);btState('','Tengja '+short(g.name))}}catch(e){}})();
 
-/* Pakkar: C0 55 10 [hamur<<2|2] [millistig] [teljari 2b] [f1][f2][f3] [crc]
-   hamur 1 lengd · 3 flötur fyrri hlið · 4 flötur (f1=m², f2,f3=hliðar) · 5,6 rúmmál hliðar · 7 rúmmál (f1=m³, f2=3. hlið) */
+/* Pakki: C0 55 10 [hamur<<2|2] [millistig] [teljari] [f1][f2][f3] [crc] – sjá Project-skjal */
 function packet(b){
   if(b.length<19||b[0]!==0xC0||b[1]!==0x55||b[2]!==0x10)return;
   const dv=new DataView(b.buffer,b.byteOffset),mode=b[3]>>2;
   const v=[7,11,15].map(o=>dv.getFloat32(o,true));
-  if(mode===1){show(v[0],'m');feed([v[0]])}
-  else if(mode===3){show(v[1],'m · hlið 1')}
-  else if(mode===4){show(v[0],'m² ('+f(v[1],3)+' × '+f(v[2],3)+')');feed([v[1],v[2]],'area')}
-  else if(mode===5){vol=[v[1]];show(v[1],'m · hlið 1')}
-  else if(mode===6){vol[1]=v[1];show(v[1],'m · hlið 2')}
-  else if(mode===7){vol[2]=v[1];show(v[0],'m³');if(vol.length===3)feed(vol.slice(),'vol');vol=[]}
+  if(mode===1){show(v[0],'m');measure('len',[v[0]])}
+  else if(mode===3)show(v[1],'m · hlið 1');
+  else if(mode===4){show(v[0],'m² ('+f(v[1],2)+' × '+f(v[2],2)+')');measure('area',[v[1],v[2]])}
+  else if(mode===5||mode===6)show(v[1],'m · hlið '+(mode-4));
+  else if(mode===7){show(v[0],'m³');toast('Rúmmál er ekki notað – notaðu lengd eða flatarmál')}
 }
 function show(x,u){$('rv').textContent=f(x,3);$('ru').textContent=u;navigator.vibrate?.(40)}
 
-/* ---------- Innsetning mælinga í reiti ---------- */
-let active=null;
-document.addEventListener('focusin',e=>{if(e.target.matches('input[data-m]'))setActive(e.target)});
-function setActive(el){
+/* ---------- Hvert fer mælingin ---------- */
+let target=null,pending=null,cur=null; // target: reitur sem bíður (lofthæð); pending: fyrri hlið
+function setTarget(el){
   document.querySelectorAll('input.act').forEach(x=>x.classList.remove('act'));
-  active=el;if(el){el.classList.add('act');$('hint').textContent='Næsta mæling fer í: '+(el.dataset.lbl||'reit')}
+  target=el||null;if(el)el.classList.add('act');hint();
 }
-function fields(){return[...document.querySelectorAll('input[data-m]')]}
-function sel(el){
-  if(!el)return null;
-  if(el.dataset.k)return '[data-k="'+el.dataset.k+'"]';
-  const it=el.closest('.it');return it?'.it[data-ix="'+it.dataset.ix+'"] [data-f="'+el.dataset.f+'"]':null;
+document.addEventListener('focusin',e=>{if(e.target.matches('input[data-m]'))setTarget(e.target)});
+document.addEventListener('focusout',e=>{if(e.target===target)setTimeout(()=>{if(document.activeElement!==target)setTarget(null)},150)});
+function hint(){
+  const h=$('hint');
+  if(target){h.innerHTML='Næsta mæling fer í: <b>'+esc(target.dataset.lbl)+'</b>';return}
+  if(cur){const r=cur.p.rooms.find(x=>x.id===cur.p.cur.room);h.innerHTML=r?'Mæli <b>'+esc(CATS[cur.p.cur.cat].nm)+'</b> í <b>'+esc(r.name)+'</b>':'Skráðu rými til að byrja';return}
+  h.textContent=navigator.bluetooth?'Veldu verk til að mæla.':'Opnaðu síðuna í Chrome á Android til að tengja mælinn.';
 }
-function feed(vals,kind){
-  for(const x of vals){recent.unshift(x)}recent=recent.slice(0,8);drawRecent();
-  if(!active||!document.body.contains(active)){toast('Veldu reit til að setja mælinguna í');return}
-  const fs=fields();let i=fs.indexOf(active);
-  if(kind==='vol'&&active.dataset.grp==='room')i=fs.findIndex(x=>x.dataset.k==='L');
-  const tg=fs.slice(i,i+vals.length).map(sel),after=sel(fs[i+vals.length]);
-  vals.forEach((x,j)=>{const el=tg[j]&&app.querySelector(tg[j]);if(el)put(el,x)});
-  const n=after&&app.querySelector(after);
-  if(n)setActive(n);else{setActive(null);$('hint').textContent='Komið – veldu næsta reit.'}
+function measure(kind,vals){
+  if(target&&document.body.contains(target)){
+    const el=target;el.value=f(vals[0],3);el.dispatchEvent(new Event('change',{bubbles:true}));
+    toast(el.dataset.lbl+': '+f(vals[0],3)+' m');el.blur();setTarget(null);return;
+  }
+  if(!cur){toast('Opnaðu verk til að skrá mælinguna');return}
+  addEntry(kind,vals);
 }
-function put(el,x){el.value=f(x,3);el.dispatchEvent(new Event('change',{bubbles:true}))}
-function drawRecent(){const r=$('recent');if(r)r.innerHTML=recent.map((x,i)=>`<button data-rc="${i}">${f(x,3)}</button>`).join('')}
-document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-rc]'))e.preventDefault()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rc]');if(!b)return;if(!active){toast('Veldu fyrst reit');return}const v=recent[+b.dataset.rc];active.blur();feed1(v)});
-function feed1(v){const fs=fields(),i=fs.indexOf(active),t=sel(active),a=sel(fs[i+1]);put(active,v);const el=app.querySelector(t);const n=a&&app.querySelector(a);setActive(n||null);if(!n)$('hint').textContent='Komið – veldu næsta reit.'}
+function addEntry(kind,vals){
+  const p=cur.p,{room,cat}=p.cur,how=CATS[cat].how;
+  if(!p.rooms.find(r=>r.id===room)){toast('Skráðu rými fyrst');return}
+  let e;
+  if(how==='len')e=kind==='area'?{a:vals[0],b:vals[1]}:{a:vals[0]};
+  else if(how==='lm'){if(kind==='area'){toast(CATS[cat].nm+': notaðu lengdarham');return}e={a:vals[0]}}
+  else if(kind==='area')e={a:vals[0],b:vals[1]};
+  else if(pending){e={a:pending,b:vals[0]};pending=null}
+  else{pending=vals[0];cur.draw();return}
+  Object.assign(e,{id:uid(),room,cat,ts:Date.now()});
+  p.entries.push(e);p.updated=Date.now();save();cur.lastId=e.id;cur.draw();
+}
 
-/* ---------- Skjámyndir ---------- */
+/* ---------- Leiðir ---------- */
 const app=$('app');
 const P=id=>S.projects.find(p=>p.id===id);
 function route(){
-  active=null;$('hint').textContent=navigator.bluetooth?'Ýttu á reit og mældu – talan fer beint í reitinn.':'Opnaðu síðuna í Chrome á Android til að tengja mælinn.';
-  const [v,a,b]=location.hash.slice(1).split('-');
-  const p=P(a);
-  if(v==='v'&&p)return vProject(p);
-  if(v==='r'&&p){const r=p.rooms.find(x=>x.id===b);if(r)return vRoom(p,r)}
-  if(v==='s'&&p)return vSheet(p);
-  if(v==='stillingar')return vSettings();
-  vHome();
+  const [v,a]=location.hash.slice(1).split('-');
+  const p=P(a);cur=null;pending=null;setTarget(null);
+  if(v==='v'&&p)vMeasure(p);
+  else if(v==='r'&&p)vRooms(p);
+  else if(v==='s'&&p)vSheet(p);
+  else vHome();
+  hint();
 }
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 const go=h=>{location.hash=h};
 
 function vHome(){
   app.innerHTML=`<h1>Mælingar</h1><p class="sub">Verk sem þú hefur mælt upp. Vistast í símanum.</p>
-  <div class="card"><div class="row"><input id="nn" placeholder="Nafn verks, t.d. Lyngmói 1"><button id="np">+ Nýtt verk</button></div></div>
-  <div class="card list">${S.projects.length?S.projects.slice().sort((a,b)=>b.updated-a.updated).map(p=>{const t=calcProject(p);return`<a href="#v-${p.id}"><span><b>${esc(p.name)}</b><br><small>${p.rooms.length} herb. · ${new Date(p.updated).toLocaleDateString('is-IS')}</small></span><span class="m2">${f(t.walls+t.ceil+t.floor+t.other,1)} m²</span></a>`}).join(''):'<div class="empty">Ekkert verk enn.</div>'}</div>
-  <div class="row"><button class="sec" id="bk">Afrit</button><button class="sec" onclick="location.hash='stillingar'">Stillingar</button><span class="sp"></span><a class="back" href="prof/">Prófunarsíða</a></div>`;
-  $('np').onclick=()=>{const n=$('nn').value.trim();if(!n){$('nn').focus();return}const p={id:uid(),name:n,address:'',created:Date.now(),updated:Date.now(),rooms:[]};S.projects.push(p);save();go('v-'+p.id)};
+  <div class="card"><div class="row"><input id="nn" class="sp" placeholder="Nafn verks, t.d. Lyngmói 1"><button id="np">+ Nýtt verk</button></div></div>
+  <div class="card list">${S.projects.length?S.projects.slice().sort((a,b)=>b.updated-a.updated).map(p=>{const t=calcProject(p);return`<a href="#v-${p.id}"><span><b>${esc(p.name)}</b><br><small>${p.rooms.length} rými · ${new Date(p.updated).toLocaleDateString('is-IS')}</small></span><span class="m2">${f(t.walls+t.ceil+t.annad,1)} m²</span></a>`}).join(''):'<div class="empty">Ekkert verk enn.</div>'}</div>
+  <div class="row"><button class="sec" id="bk">Afrit</button><span class="sp"></span><a class="back" href="prof/">Prófunarsíða</a></div>`;
+  $('np').onclick=()=>{const n=$('nn').value.trim();if(!n){$('nn').focus();return}const p={id:uid(),name:n,address:'',H:'',created:Date.now(),updated:Date.now(),rooms:[],entries:[],cur:{cat:'vegg',room:null}};S.projects.push(p);save();go('r-'+p.id)};
   $('nn').onkeydown=e=>{if(e.key==='Enter')$('np').click()};
   $('bk').onclick=backup;
 }
 
-function vProject(p){
-  const t=calcProject(p);
-  app.innerHTML=`<a class="back" href="#">‹ Öll verk</a>
-  <h1>${esc(p.name)}</h1>
-  <div class="card"><div class="grid2"><div><label>Heiti verks</label><input id="pn" value="${esc(p.name)}"></div><div><label>Heimilisfang</label><input id="pa" value="${esc(p.address)}"></div></div></div>
-  <div class="card"><div class="tot">
-   <div><b>${f(t.walls,1)}</b><span>m² veggir (nettó)</span></div>
-   <div><b>${f(t.ceil,1)}</b><span>m² loft</span></div>
-   ${t.floor?`<div><b>${f(t.floor,1)}</b><span>m² gólf</span></div>`:''}
-   ${t.other?`<div><b>${f(t.other,1)}</b><span>m² annað</span></div>`:''}
-   ${t.list?`<div><b>${f(t.list,1)}</b><span>lm listar</span></div>`:''}
-   <div><b>${f(t.op,1)}</b><span>m² gluggar/hurðir</span></div>
-  </div></div>
-  <div class="card list"><h2>Herbergi og rými</h2>${p.rooms.map(r=>{const c=calcRoom(r);return`<a href="#r-${p.id}-${r.id}"><span><b>${esc(r.name)}</b><br><small>${r.L&&r.B?fin(r.L,2)+' × '+fin(r.B,2)+(r.H?' × '+fin(r.H,2):'')+' m':'Ómælt'}</small></span><span class="m2">${f(c.walls,1)} + ${f(c.ceil,1)} m²</span></a>`}).join('')||'<div class="empty">Ekkert herbergi enn.</div>'}
-   <div class="row" style="margin-top:8px"><input id="rn" placeholder="Nafn, t.d. Stofa"><button id="ar">+ Herbergi</button></div></div>
-  <div class="row"><button id="sh">Mælingablað og efni</button><button id="se" class="sec">Senda í Fyrirtækið mitt</button><span class="sp"></span><button class="del" id="dp">Eyða verki</button></div>`;
-  const up=()=>{p.updated=Date.now();save()};
-  $('pn').onchange=e=>{p.name=e.target.value.trim()||p.name;up()};
-  $('pa').onchange=e=>{p.address=e.target.value.trim();up()};
-  $('ar').onclick=()=>{const r={id:uid(),name:$('rn').value.trim()||('Rými '+(p.rooms.length+1)),L:'',B:'',H:'',ceil:true,floor:false,items:[]};p.rooms.push(r);up();go('r-'+p.id+'-'+r.id)};
-  $('rn').onkeydown=e=>{if(e.key==='Enter')$('ar').click()};
-  $('sh').onclick=()=>go('s-'+p.id);
-  $('se').onclick=()=>sendOut(p);
-  $('dp').onclick=()=>ask('Eyða „'+p.name+'“ og öllum mælingum þess?','Eyða',()=>{S.projects=S.projects.filter(x=>x!==p);save();go('')});
-}
-
-function vRoom(p,r){
-  const tot=()=>{const c=calcRoom(r);return`<div><b>${f(c.walls,2)}</b><span>m² veggir nettó</span></div>
-     <div><b>${f(c.ceil,2)}</b><span>m² loft</span></div>
-     ${c.floor?`<div><b>${f(c.floor,2)}</b><span>m² gólf</span></div>`:''}
-     <div><b>${f(c.perim,2)}</b><span>m ummál</span></div>
-     ${c.op?`<div><b>${f(c.op,2)}</b><span>m² frádráttur</span></div>`:''}
-     ${c.list?`<div><b>${f(c.list,2)}</b><span>lm listar</span></div>`:''}`};
-  const res=i=>i.type==='list'?f(num(i.a)*(num(i.n)||1),2)+' lm':(i.type==='op'?'− ':'')+f(num(i.a)*num(i.b)*(num(i.n)||1),2)+' m²';
-  const refresh=()=>{$('rt').innerHTML=tot();app.querySelectorAll('.it').forEach(row=>{row.querySelector('.r').textContent=res(r.items[+row.dataset.ix])})};
+/* Rými: skráð áður en mælt er */
+function vRooms(p){
   const draw=()=>{
-    app.innerHTML=`<a class="back" href="#v-${p.id}">‹ ${esc(p.name)}</a>
-    <div class="row"><h1 class="sp"><input id="rnm" value="${esc(r.name)}" style="font-size:22px;font-weight:700;border:0;background:none;padding:0"></h1></div>
-    <div class="card"><h2>Grunnmál herbergis</h2>
-     <div class="grid3">
-      <div><label>Lengd (m)</label><input class="num" inputmode="decimal" data-m data-grp="room" data-k="L" data-lbl="Lengd" value="${fin(r.L)}"></div>
-      <div><label>Breidd (m)</label><input class="num" inputmode="decimal" data-m data-grp="room" data-k="B" data-lbl="Breidd" value="${fin(r.B)}"></div>
-      <div><label>Lofthæð (m)</label><input class="num" inputmode="decimal" data-m data-grp="room" data-k="H" data-lbl="Lofthæð" value="${fin(r.H)}"></div>
-     </div>
-     <p class="sub" style="margin:8px 0 0;font-size:14px">Rúmmálshamur mælisins fyllir alla þrjá reitina í einu. Flatarmálshamur fyllir tvo.</p>
-     <div class="row" style="margin-top:8px"><label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-size:15px"><input type="checkbox" id="cl" ${r.ceil?'checked':''} style="width:22px;min-height:22px"> Mála loft</label>
-     <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-size:15px"><input type="checkbox" id="fl" ${r.floor?'checked':''} style="width:22px;min-height:22px"> Mála gólf</label></div>
+    app.innerHTML=`<a class="back" href="#v-${p.id}">‹ Mæla</a>
+    <h1>${esc(p.name)}</h1>
+    <div class="card"><div class="row"><div class="sp"><label>Heiti verks</label><input id="pn" value="${esc(p.name)}"></div><div class="sp"><label>Heimilisfang</label><input id="pa" value="${esc(p.address)}"></div></div></div>
+    <div class="card"><h2>Rými</h2><p class="sub" style="font-size:14px">Skráðu öll rými fyrst. Eigin lofthæð þarf aðeins ef hún er önnur en sameiginlega lofthæðin. Hakaðu af „mála“ ef loftið er ekki málað.</p>
+     <div class="rm" style="border:0;padding-top:0"><span class="lab" style="margin:0">Nafn</span><span class="lab" style="margin:0;text-align:right">Eigin lofthæð</span><span class="lab" style="margin:0">Loft</span><span></span></div>
+     ${p.rooms.map((r,i)=>`<div class="rm" data-i="${i}"><input data-f="name" value="${esc(r.name)}"><input class="num" inputmode="decimal" data-m data-lbl="Lofthæð – ${esc(r.name)}" data-f="H" value="${fin(r.H)}" placeholder="${p.H?f(num(p.H),2):''}"><label class="ck"><input type="checkbox" data-f="ceil" ${r.ceil?'checked':''}>mála</label><button class="del" data-rm="${i}" aria-label="Eyða rými">✕</button></div>`).join('')||'<div class="empty">Ekkert rými enn.</div>'}
+     <div class="row" style="margin-top:10px"><input id="rn" class="sp" placeholder="T.d. Stofa" enterkeyhint="enter"><button id="ar">+ Rými</button></div>
     </div>
-    <div class="card"><h2>Gluggar, hurðir og aukafletir</h2>
-     ${(r.items||[]).map((i,ix)=>`<div class="it" data-ix="${ix}">
-       <div class="nm"><label>${esc(TYPES[i.type])}</label><input data-f="label" value="${esc(i.label)}" placeholder="Lýsing"></div>
-       <div><label>${i.type==='list'?'Lengd':'Breidd'}</label><input class="num" inputmode="decimal" data-m data-grp="i${ix}" data-f="a" data-lbl="${esc(TYPES[i.type])} – ${i.type==='list'?'lengd':'breidd'}" value="${fin(i.a)}"></div>
-       <div>${i.type==='list'?'':`<label>Hæð</label><input class="num" inputmode="decimal" data-m data-grp="i${ix}" data-f="b" data-lbl="${esc(TYPES[i.type])} – hæð" value="${fin(i.b)}">`}</div>
-       <div><label>Fjöldi</label><input class="num" inputmode="numeric" data-f="n" value="${esc(i.n)}"></div>
-       <button class="del" data-rm="${ix}" aria-label="Eyða">✕</button>
-       <div class="r">${res(i)}</div>
-     </div>`).join('')||'<div class="empty">Ekkert skráð.</div>'}
-     <div class="row" style="margin-top:8px">${Object.entries(TYPES).map(([k,v])=>`<button class="sec" data-add="${k}">+ ${v.split(' (')[0]}</button>`).join('')}</div>
-    </div>
-    <div class="card"><h2>Síðustu mælingar</h2><div class="recent" id="recent"></div><p class="sub" style="margin:0;font-size:13px">Ýttu á tölu til að setja hana í valda reitinn.</p></div>
-    <div class="card"><div class="tot" id="rt">${tot()}</div></div>
-    <div class="row"><a class="back" href="#v-${p.id}">‹ Til baka í verk</a><span class="sp"></span><button class="del" id="dr">Eyða herbergi</button></div>`;
-    drawRecent();
+    <div class="row"><button id="gm">Byrja að mæla</button><span class="sp"></span><button class="del" id="dp">Eyða verki</button></div>`;
     const up=()=>{p.updated=Date.now();save()};
-    $('rnm').onchange=e=>{r.name=e.target.value.trim()||r.name;up()};
-    $('cl').onchange=e=>{r.ceil=e.target.checked;up();refresh()};
-    $('fl').onchange=e=>{r.floor=e.target.checked;up();refresh()};
-    app.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{r[el.dataset.k]=el.value?num(el.value):'';el.value=fin(r[el.dataset.k]);up();refresh()});
-    app.querySelectorAll('.it').forEach(row=>{const i=r.items[+row.dataset.ix];row.querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{const k=el.dataset.f;i[k]=k==='label'?el.value:(el.value?num(el.value):'');if(k==='a'||k==='b')el.value=fin(i[k]);up();refresh()})});
-    app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{r.items.splice(+b.dataset.rm,1);up();draw()});
-    app.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const t=b.dataset.add;r.items.push({id:uid(),type:t,label:t==='op'?'Gluggi':'',a:'',b:'',n:1});up();draw();const fs=app.querySelectorAll(`[data-grp="i${r.items.length-1}"]`);if(fs[0])setActive(fs[0])});
-    $('dr').onclick=()=>ask('Eyða „'+r.name+'“?','Eyða',()=>{p.rooms=p.rooms.filter(x=>x!==r);up();go('v-'+p.id)});
+    $('pn').onchange=e=>{p.name=e.target.value.trim()||p.name;up()};
+    $('pa').onchange=e=>{p.address=e.target.value.trim();up()};
+    app.querySelectorAll('.rm[data-i]').forEach(row=>{const r=p.rooms[+row.dataset.i];row.querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{const k=el.dataset.f;if(k==='ceil')r.ceil=el.checked;else if(k==='H'){r.H=el.value?num(el.value):'';el.value=fin(r.H)}else r.name=el.value.trim()||r.name;up()})});
+    app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const r=p.rooms[+b.dataset.rm];const n=p.entries.filter(e=>e.room===r.id).length;ask('Eyða „'+r.name+'“'+(n?' og '+n+' mælingum':'')+'?','Eyða',()=>{p.rooms=p.rooms.filter(x=>x!==r);p.entries=p.entries.filter(e=>e.room!==r.id);if(p.cur.room===r.id)p.cur.room=p.rooms[0]?.id||null;up();draw()})});
+    const add=()=>{const n=$('rn').value.trim();if(!n){$('rn').focus();return}const r={id:uid(),name:n,H:'',ceil:true};p.rooms.push(r);if(!p.cur.room)p.cur.room=r.id;up();draw();$('rn').focus()};
+    $('ar').onclick=add;$('rn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+    $('gm').onclick=()=>go('v-'+p.id);
+    $('dp').onclick=()=>ask('Eyða „'+p.name+'“ og öllum mælingum þess?','Eyða',()=>{S.projects=S.projects.filter(x=>x!==p);save();go('')});
   };
-  // Endurteikna án þess að missa valinn reit
   draw();
-  if(!r.L)setActive(app.querySelector('[data-k="L"]'));
+  if(!p.rooms.length)$('rn').focus();
 }
 
-function sheetRows(p){
-  return p.rooms.map(r=>({r,c:calcRoom(r)}));
+/* Mæling: flokkur + rými, mælt í röð */
+function vMeasure(p){
+  p.cur=p.cur||{cat:'vegg',room:null};
+  if(!p.rooms.find(r=>r.id===p.cur.room))p.cur.room=p.rooms[0]?.id||null;
+  cur={p,lastId:null};
+  const draw=()=>{
+    const {cat,room}=p.cur,C=CATS[cat],r=p.rooms.find(x=>x.id===room);
+    const t=calcProject(p),rc=r?calcRoom(p,r):null;
+    const cnt=(rid,c)=>p.entries.filter(e=>e.room===rid&&e.cat===c).length;
+    const ents=r?p.entries.filter(e=>e.room===r.id&&e.cat===cat):[];
+    const needH=cat==='vegg'&&r&&!Hof(p,r);
+    app.innerHTML=`<div class="row"><a class="back" href="#">‹ Verk</a><span class="sp"></span><a class="back" href="#r-${p.id}">Rými og stillingar</a></div>
+    <h1>${esc(p.name)}</h1>
+    <div class="card">
+     <div class="row" style="align-items:end"><div style="width:160px"><label>Sameiginleg lofthæð (m)</label><input class="num" inputmode="decimal" id="ph" data-m data-lbl="Sameiginleg lofthæð" value="${fin(p.H)}"></div><p class="sub sp" style="margin:0 0 10px;font-size:13px">Ýttu á reitinn og mældu, eða skrifaðu.</p></div>
+    </div>
+    <div class="card">
+     <p class="lab">Hvað ertu að mæla?</p>
+     <div class="chips cat">${Object.entries(CATS).map(([k,v])=>`<button data-cat="${k}" class="${k===cat?'on':''}">${v.nm}<small>${p.entries.filter(e=>e.cat===k).length||''}</small></button>`).join('')}</div>
+     <p class="lab" style="margin-top:6px">Í hvaða rými?</p>
+     ${p.rooms.length?`<div class="chips" id="rch">${p.rooms.map(x=>`<button data-room="${x.id}" class="${x.id===room?'on':''}">${esc(x.name)}<small>${cnt(x.id,cat)||''}</small></button>`).join('')}</div>`:`<div class="warn">Engin rými skráð. <a class="back" href="#r-${p.id}">Skrá rými ›</a></div>`}
+    </div>
+    ${r?`<div class="card">
+     ${needH?`<div class="warn">Engin lofthæð fyrir ${esc(r.name)}. Settu sameiginlega lofthæð að ofan eða eigin lofthæð undir „Rými“. Veggirnir reiknast um leið og hún kemur.</div>`:''}
+     ${cat==='loft'&&!r.ceil?`<div class="warn">Loftið í ${esc(r.name)} er merkt „ekki málað“ og telst ekki með. <button class="sec" id="ceilOn" style="min-height:36px">Mála loftið</button></div>`:''}
+     <div class="row"><h2 class="sp" style="margin:0">${esc(C.nm)} – ${esc(r.name)}</h2><span class="m2">${unitTot(cat,rc,ents)}</span></div>
+     <p class="sub" style="font-size:13px;margin:4px 0 8px">${C.help}</p>
+     ${pending?`<p class="pend">Fyrri hlið: ${f(pending,3)} m – mældu hina hliðina <button class="del" id="pc">Hætta við</button></p>`:''}
+     <ol class="entries">${ents.slice().reverse().map((e,i)=>`<li class="${e.id===cur.lastId?'new':''}"><span class="n">${ents.length-i}</span><span class="v">${entLabel(e)}</span><span class="c">${entCalc(p,e)}</span><button class="del" data-del="${e.id}" aria-label="Eyða">✕</button></li>`).join('')||'<li class="empty" style="display:block">Ekkert mælt enn – mældu núna.</li>'}</ol>
+     <div class="row" style="margin-top:10px"><input class="num sp" id="man" inputmode="decimal" placeholder="${C.how==='area'?'B og H, t.d. 0,9 2,1':'Lengd, t.d. 3,45'}"><button class="sec" id="manB">Skrá</button></div>
+    </div>`:''}
+    <div class="card"><div class="big"><b>${f(t.walls,1)}</b><span>m² veggir nettó</span><b style="margin-left:10px">${f(t.ceil,1)}</b><span>m² loft</span></div>
+     <p class="sub" style="margin:6px 0 0;font-size:14px">${t.uthorn?f(t.uthorn,1)+' lm úthorn · ':''}${t.list?f(t.list,1)+' lm listar · ':''}${t.opN?t.opN+' op, frádráttur '+f(t.opDed,2)+' m²':'Engin op skráð'}</p></div>
+    <div class="row"><button id="sh">Mælingablað og efni</button><button class="sec" id="se">Senda í Fyrirtækið mitt</button><span class="sp"></span><button class="sec" id="undo" ${p.entries.length?'':'disabled'}>Afturkalla síðustu</button></div>`;
+    hint();
+    const up=()=>{p.updated=Date.now();save()};
+    $('ph').onchange=e=>{p.H=e.target.value?num(e.target.value):'';up();draw()};
+    app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{p.cur.cat=b.dataset.cat;pending=null;up();draw()});
+    app.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{p.cur.room=b.dataset.room;pending=null;up();draw()});
+    app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{p.entries=p.entries.filter(e=>e.id!==b.dataset.del);up();draw()});
+    if($('pc'))$('pc').onclick=()=>{pending=null;draw()};
+    if($('ceilOn'))$('ceilOn').onclick=()=>{r.ceil=true;up();draw()};
+    if($('manB')){
+      const man=()=>{const v=$('man').value.trim().split(/[\sx×*]+/).map(num).filter(x=>x>0);if(!v.length)return;$('man').value='';
+        if(C.how==='area'&&v.length>=2)addEntry('area',[v[0],v[1]]);else addEntry('len',[v[0]])};
+      $('manB').onclick=man;$('man').onkeydown=e=>{if(e.key==='Enter')man()};
+    }
+    $('undo').onclick=()=>{const l=p.entries.reduce((a,e)=>!a||e.ts>=a.ts?e:a,null);if(!l)return;p.entries=p.entries.filter(e=>e!==l);up();toast('Eytt: '+CATS[l.cat].nm+' '+entLabel(l));draw()};
+    $('sh').onclick=()=>go('s-'+p.id);
+    $('se').onclick=()=>sendOut(p);
+    const on=app.querySelector('#rch .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
+  };
+  cur.draw=draw;draw();
 }
+function entLabel(e){return e.b?f(e.a,2)+' × '+f(e.b,2):f(e.a,3)+' m'}
+function entCalc(p,e){
+  const a=entArea(p,e);
+  if(e.cat==='uthorn'||e.cat==='list')return'';
+  if(e.cat==='op'){const d=opDed(a);return f(a,2)+' m² · '+(d?'−'+f(d,2):'ekki frádr.')}
+  if(e.cat==='vegg'&&!e.b&&!a)return'vantar lofthæð';
+  return f(a,2)+' m²';
+}
+function unitTot(cat,rc,ents){
+  if(cat==='vegg')return f(rc.wallsGross,2)+' m²';
+  if(cat==='op')return ents.length+' stk · −'+f(rc.opDed,2)+' m²';
+  if(cat==='loft')return f(rc.ceil+rc.ceilSkip,2)+' m²';
+  if(cat==='uthorn'||cat==='list')return f(rc[cat],2)+' lm';
+  return f(rc.annad,2)+' m²';
+}
+
+/* Mælingablað */
 function vSheet(p){
-  const rows=sheetRows(p),t=calcProject(p),pt=paint(t),s=S.settings;
-  app.innerHTML=`<a class="back" href="#v-${p.id}">‹ ${esc(p.name)}</a>
-  <h1>Mælingablað</h1><p class="sub">${esc(p.name)}${p.address?' · '+esc(p.address):''} · ${new Date().toLocaleDateString('is-IS')}</p>
-  <div class="card" style="overflow-x:auto"><table>
-   <tr><th>Rými</th><th>Veggir m²</th><th>Loft m²</th><th>Gólf m²</th><th>Frádr. m²</th><th>Listar lm</th></tr>
-   ${rows.map(({r,c})=>`<tr><td>${esc(r.name)}</td><td>${f(c.walls+c.other)}</td><td>${f(c.ceil)}</td><td>${c.floor?f(c.floor):''}</td><td>${c.op?f(c.op):''}</td><td>${c.list?f(c.list):''}</td></tr>`).join('')}
-   <tr class="sum"><td>Samtals</td><td>${f(t.walls+t.other)}</td><td>${f(t.ceil)}</td><td>${t.floor?f(t.floor):''}</td><td>${f(t.op)}</td><td>${t.list?f(t.list):''}</td></tr>
+  const rows=p.rooms.map(r=>({r,c:calcRoom(p,r)})),t=calcProject(p),pt=paint(t),s=S.settings;
+  const ops=p.entries.filter(e=>e.cat==='op');
+  app.innerHTML=`<a class="back" href="#v-${p.id}">‹ Mæla</a>
+  <h1>Mælingablað</h1><p class="sub">${esc(p.name)}${p.address?' · '+esc(p.address):''} · ${new Date().toLocaleDateString('is-IS')}${p.H?' · lofthæð '+f(num(p.H),2)+' m':''}</p>
+  ${t.noH?`<div class="warn">${t.noH} veggmælingar vantar lofthæð og eru ekki taldar með.</div>`:''}
+  <div class="card scroll"><table>
+   <tr><th>Rými</th><th>Veggir brúttó</th><th>Frádr.</th><th>Veggir nettó</th><th>Loft</th><th>Úthorn lm</th>${t.list?'<th>Listar lm</th>':''}${t.annad?'<th>Annað m²</th>':''}</tr>
+   ${rows.map(({r,c})=>`<tr><td>${esc(r.name)}${num(r.H)?` <small style="color:var(--mut)">(${f(num(r.H),2)} m)</small>`:''}</td><td>${f(c.wallsGross)}</td><td>${c.opDed?'−'+f(c.opDed):''}</td><td><b>${f(c.walls)}</b></td><td class="${r.ceil?'':'mut'}">${r.ceil?f(c.ceil):'ekki málað'}</td><td>${c.uthorn?f(c.uthorn):''}</td>${t.list?`<td>${c.list?f(c.list):''}</td>`:''}${t.annad?`<td>${c.annad?f(c.annad):''}</td>`:''}</tr>`).join('')}
+   <tr class="sum"><td>Samtals</td><td>${f(t.wallsGross)}</td><td>${t.opDed?'−'+f(t.opDed):''}</td><td>${f(t.walls)}</td><td>${f(t.ceil)}</td><td>${t.uthorn?f(t.uthorn):''}</td>${t.list?`<td>${f(t.list)}</td>`:''}${t.annad?`<td>${f(t.annad)}</td>`:''}</tr>
   </table></div>
+  <div class="card"><h2>Hurðir og gluggar</h2><p class="sub" style="font-size:13px">Op undir ${OP_LIMIT} m² dragast ekki frá. Af stærri opum dregst aðeins það sem er umfram ${OP_LIMIT} m².</p>
+   ${ops.length?`<div class="scroll"><table><tr><th>Rými</th><th>Stærð</th><th>m²</th><th>Frádráttur</th></tr>
+   ${p.rooms.flatMap(r=>ops.filter(e=>e.room===r.id).map(e=>{const a=entArea(p,e);return`<tr><td>${esc(r.name)}</td><td>${f(e.a,2)} × ${f(e.b,2)}</td><td>${f(a)}</td><td>${opDed(a)?'−'+f(opDed(a)):'–'}</td></tr>`})).join('')}
+   <tr class="sum"><td>${t.opN} op</td><td></td><td>${f(t.opArea)}</td><td>−${f(t.opDed)}</td></tr></table></div>`:'<div class="empty">Engin op skráð.</div>'}
+  </div>
   <div class="card"><h2>Efnisáætlun</h2>
-   <div style="overflow-x:auto"><table><tr><th>Flötur</th><th>m²</th><th>Umferðir</th><th>m²/l</th><th>Lítrar</th></tr>
+   <div class="scroll"><table><tr><th>Flötur</th><th>m²</th><th>Umferðir</th><th>m²/l</th><th>Lítrar</th></tr>
    ${pt.map(x=>`<tr><td>${x.nm}</td><td>${f(x.m2,1)}</td><td><input class="num" inputmode="decimal" data-c="${x.k}" value="${f(x.coats,0)}" style="width:64px;min-height:36px"></td><td><input class="num" inputmode="decimal" data-s="${x.k}" value="${f(x.spread,1)}" style="width:70px;min-height:36px"></td><td><b>${f(x.l,1)}</b></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Engir fletir mældir.</td></tr>'}
    </table></div>
    <p class="sub" style="margin:8px 0 0;font-size:13px">Drjúgleiki (m²/l) er á dósinni – oftast 6–10 m²/l. Bættu við 5–10% vegna rýrnunar.</p>
@@ -335,29 +399,32 @@ function vSheet(p){
   $('se').onclick=()=>sendOut(p);
 }
 function sheetText(p){
-  const rows=sheetRows(p),t=calcProject(p);
-  let s=`MÆLINGABLAÐ – ${p.name}${p.address?', '+p.address:''}\n${new Date().toLocaleDateString('is-IS')}\n\n`;
-  for(const{r,c}of rows){
-    s+=`${r.name}${r.L&&r.B?` (${fin(r.L,2)} × ${fin(r.B,2)}${r.H?' × '+fin(r.H,2):''} m)`:''}\n  Veggir ${f(c.walls+c.other)} m²`+(c.op?` (frádr. ${f(c.op)})`:'')+`\n  Loft ${f(c.ceil)} m²`+(c.floor?`\n  Gólf ${f(c.floor)} m²`:'')+(c.list?`\n  Listar ${f(c.list)} lm`:'')+'\n';
+  const t=calcProject(p);
+  let s=`MÆLINGABLAÐ – ${p.name}${p.address?', '+p.address:''}\n${new Date().toLocaleDateString('is-IS')}${p.H?' · lofthæð '+f(num(p.H),2)+' m':''}\n\n`;
+  for(const r of p.rooms){
+    const c=calcRoom(p,r);
+    s+=`${r.name}\n  Veggir ${f(c.walls)} m²`+(c.opDed?` (brúttó ${f(c.wallsGross)}, frádr. ${f(c.opDed)})`:'')+`\n  Loft ${r.ceil?f(c.ceil)+' m²':'ekki málað'}`+(c.uthorn?`\n  Úthorn ${f(c.uthorn)} lm`:'')+(c.list?`\n  Listar ${f(c.list)} lm`:'')+(c.annad?`\n  Annað ${f(c.annad)} m²`:'')+(c.opN?`\n  Op: ${c.opN} stk, ${f(c.opArea)} m²`:'')+'\n';
   }
-  s+=`\nSAMTALS\n  Veggir ${f(t.walls+t.other)} m²\n  Loft ${f(t.ceil)} m²`+(t.floor?`\n  Gólf ${f(t.floor)} m²`:'')+(t.list?`\n  Listar ${f(t.list)} lm`:'')+'\n\nEFNI\n';
+  s+=`\nSAMTALS\n  Veggir ${f(t.walls)} m²\n  Loft ${f(t.ceil)} m²`+(t.uthorn?`\n  Úthorn ${f(t.uthorn)} lm`:'')+(t.list?`\n  Listar ${f(t.list)} lm`:'')+(t.annad?`\n  Annað ${f(t.annad)} m²`:'')+`\n  Op: ${t.opN} stk, frádráttur ${f(t.opDed)} m² (op undir ${OP_LIMIT} m² ekki dregin frá)\n\nEFNI\n`;
   for(const x of paint(t))s+=`  ${x.nm}: ${f(x.m2,1)} m² × ${f(x.coats,0)} umf. / ${f(x.spread,1)} m²/l = ${f(x.l,1)} l\n`;
   return s;
 }
-/* Útflutningur fyrir Fyrirtækið mitt (Tilboðsgerð) */
+
+/* Útflutningur fyrir Fyrirtækið mitt */
 function exportObj(p){
   const r2=x=>Math.round(x*100)/100,lines=[];
   for(const r of p.rooms){
-    const c=calcRoom(r);
-    if(c.walls+c.other>0)lines.push({area:r.name,name:'Veggir',qty:r2(c.walls+c.other),unit:'m²'});
+    const c=calcRoom(p,r);
+    if(c.walls>0)lines.push({area:r.name,name:'Veggir',qty:r2(c.walls),unit:'m²'});
     if(c.ceil>0)lines.push({area:r.name,name:'Loft',qty:r2(c.ceil),unit:'m²'});
-    if(c.floor>0)lines.push({area:r.name,name:'Gólf',qty:r2(c.floor),unit:'m²'});
+    if(c.uthorn>0)lines.push({area:r.name,name:'Úthorn',qty:r2(c.uthorn),unit:'lm'});
     if(c.list>0)lines.push({area:r.name,name:'Listar',qty:r2(c.list),unit:'lm'});
+    if(c.annad>0)lines.push({area:r.name,name:'Annar flötur',qty:r2(c.annad),unit:'m²'});
   }
   const t=calcProject(p);
-  return{app:'maelir',v:1,exported:new Date().toISOString(),project:{name:p.name,address:p.address},
-    rooms:p.rooms.map(r=>({name:r.name,L:num(r.L),B:num(r.B),H:num(r.H),ceil:!!r.ceil,floor:!!r.floor,items:(r.items||[]).map(i=>({type:i.type,label:i.label,a:num(i.a),b:num(i.b),n:num(i.n)||1}))})),
-    totals:{walls:r2(t.walls+t.other),ceil:r2(t.ceil),floor:r2(t.floor),list:r2(t.list),openings:r2(t.op)},
+  return{app:'maelir',v:2,exported:new Date().toISOString(),project:{name:p.name,address:p.address,H:num(p.H)},opRule:{limit:OP_LIMIT},
+    rooms:p.rooms.map(r=>({name:r.name,H:num(r.H)||num(p.H),ceil:!!r.ceil,entries:p.entries.filter(e=>e.room===r.id).map(e=>e.b?{cat:e.cat,a:e.a,b:e.b}:{cat:e.cat,a:e.a})})),
+    totals:{wallsGross:r2(t.wallsGross),walls:r2(t.walls),ceil:r2(t.ceil),uthorn:r2(t.uthorn),list:r2(t.list),annad:r2(t.annad),openings:t.opN,openingsArea:r2(t.opArea),deduction:r2(t.opDed)},
     paint:paint(t).map(x=>({name:x.nm,m2:r2(x.m2),coats:x.coats,spread:x.spread,litres:r2(x.l)})),lines};
 }
 function sendOut(p){
@@ -365,8 +432,8 @@ function sendOut(p){
   dlg(`<h2>Senda í Fyrirtækið mitt</h2>
   <p>Mælingin er afrituð. Opnaðu <b>Fyrirtækið mitt → Tilboðsgerð</b> og límdu hana í „Lesa inn mælingu“.</p>
   <p class="sub" style="font-size:13px">Innlestrarhnappurinn í Fyrirtækinu mínu er næsta skref í smíðinni.</p>
-  <textarea readonly id="tx">${esc(txt)}</textarea>
-  <div class="row" style="margin-top:10px"><button id="c2">Afrita aftur</button>${navigator.share?'<button class="sec" id="sh2">Deila…</button>':''}<span class="sp"></span><a class="back" href="https://claude.ai/artifact/PeizQeGEaTvm6F7ZAbwcxZ" target="_blank" rel="noopener">Opna Fyrirtækið mitt</a><button class="sec" id="x2">Loka</button></div>`);
+  <textarea readonly>${esc(txt)}</textarea>
+  <div class="row" style="margin-top:10px"><button id="c2">Afrita aftur</button>${navigator.share?'<button class="sec" id="sh2">Deila…</button>':''}<span class="sp"></span><button class="sec" id="x2">Loka</button></div>`);
   copy(txt,'Mæling afrituð');
   $('c2').onclick=()=>copy(txt,'Mæling afrituð');
   if($('sh2'))$('sh2').onclick=()=>navigator.share({title:'Mæling – '+p.name,text:txt}).catch(()=>{});
@@ -375,27 +442,17 @@ function sendOut(p){
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Afritun mistókst – haltu inni í textanum og afritaðu')}}
 function dlg(html){const d=$('dlg');d.innerHTML=html;if(!d.open)d.showModal()}
 function ask(q,ok,fn){dlg(`<p style="font-size:17px">${esc(q)}</p><div class="row"><button id="aok" style="background:var(--bad)">${esc(ok)}</button><button class="sec" id="ano">Hætta við</button></div>`);$('aok').onclick=()=>{$('dlg').close();fn()};$('ano').onclick=()=>$('dlg').close()}
-
-function vSettings(){
-  const s=S.settings;
-  app.innerHTML=`<a class="back" href="#">‹ Öll verk</a><h1>Stillingar</h1>
-  <div class="card"><h2>Sjálfgefin efnisáætlun</h2>
-  ${[['vegg','Veggir'],['loft','Loft'],['golf','Gólf']].map(([k,n])=>`<div class="grid3" style="margin-bottom:8px;align-items:end"><div><b>${n}</b></div><div><label>Umferðir</label><input class="num" inputmode="decimal" data-c="${k}" value="${f(s.coats[k],0)}"></div><div><label>m²/l</label><input class="num" inputmode="decimal" data-s="${k}" value="${f(s.spread[k],1)}"></div></div>`).join('')}
-  </div>`;
-  app.querySelectorAll('[data-c]').forEach(el=>el.onchange=()=>{s.coats[el.dataset.c]=num(el.value)||1;save();toast('Vistað')});
-  app.querySelectorAll('[data-s]').forEach(el=>el.onchange=()=>{s.spread[el.dataset.s]=num(el.value)||8;save();toast('Vistað')});
-}
 function backup(){
   const txt=JSON.stringify(S);
   dlg(`<h2>Afrit</h2><p>Öll verk og stillingar. Afritaðu textann og geymdu hann, eða límdu inn afrit til að endurheimta.</p>
   <textarea id="bx">${esc(txt)}</textarea>
   <div class="row" style="margin-top:10px"><button id="bc">Afrita</button><button class="sec" id="br">Lesa inn afrit</button><span class="sp"></span><button class="sec" id="bz">Loka</button></div>`);
   $('bc').onclick=()=>copy(txt,'Afrit afritað');
-  $('br').onclick=()=>{try{const o=JSON.parse($('bx').value);if(!Array.isArray(o.projects))throw 0;S=o;S.settings=Object.assign(structuredClone(DEF),S.settings||{});save();$('dlg').close();route();toast('Afrit lesið inn')}catch(e){toast('Þetta er ekki gilt afrit')}};
+  $('br').onclick=()=>{try{const o=JSON.parse($('bx').value);if(!Array.isArray(o.projects))throw 0;localStorage.setItem(KEY,JSON.stringify(o));location.reload()}catch(e){toast('Þetta er ekki gilt afrit')}};
   $('bz').onclick=()=>$('dlg').close();
 }
 
-if(!navigator.bluetooth){btState('','Ekkert Bluetooth');$('hint').textContent='Opnaðu síðuna í Chrome á Android til að tengja mælinn.'}
+if(!navigator.bluetooth)btState('','Ekkert Bluetooth');
 route();
 window.__maelir={packet,S:()=>S};
 }

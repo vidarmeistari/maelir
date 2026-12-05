@@ -98,7 +98,7 @@ textarea{width:100%;min-height:160px;font:13px/1.4 monospace;border-radius:10px;
 .plan{position:relative;border-radius:12px;overflow:auto;background:#fff;box-shadow:inset 0 0 0 1px var(--line);max-height:62vh;touch-action:pan-x pan-y}
 .plan .pw{position:relative;min-width:100%}
 .plan img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
-.pin{position:absolute;transform:translate(-50%,-50%);min-height:30px;padding:0 10px;border-radius:15px;font-size:13px;font-weight:700;background:#fff;color:#152D4C;box-shadow:0 0 0 2px #152D4C,0 2px 6px #0004;white-space:nowrap}
+.pin{position:absolute;transform:translate(-50%,-50%);min-height:26px;padding:0 7px;border-radius:13px;font-size:12px;max-width:9.5em;overflow:hidden;text-overflow:ellipsis;font-weight:700;background:#fff;color:#152D4C;box-shadow:0 0 0 2px #152D4C,0 2px 6px #0004;white-space:nowrap}
 .pin.done{background:#2fa866;color:#fff;box-shadow:0 0 0 2px #1d7a48,0 2px 6px #0004}
 .pin.on{background:var(--acc2);color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--acc2),0 2px 8px #0006;z-index:2}
 .pin.ghost{opacity:.55}
@@ -204,10 +204,105 @@ async function pdfToPlans(file){
   for(let i=1;i<=Math.min(doc.numPages,8);i++){
     const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(4,2200/Math.max(v0.width,v0.height))});
     const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
-    await pg.render({canvasContext:x,viewport:v}).promise;out.push({blob:await toBlob(c,.85),w:c.width,h:c.height});
+    await pg.render({canvas:c,canvasContext:x,viewport:v}).promise;
+    let lines=[];try{lines=pdfLines((await pg.getTextContent()).items,v,c.width,c.height)}catch(e){}
+    out.push({blob:await toBlob(c,.85),w:c.width,h:c.height,lines});
   }
   return out;
 }
+/* ---------- Rýmisheiti lesin af teikningu ----------
+   Orð: {t,x0,y0,x1,y1} með hnitum 0–1. Línur = fylki orða í lesröð. */
+function pdfLines(items,v,W,H){
+  const ws=[];
+  for(const it of items){
+    const str=String(it.str||'');if(!str.trim())continue;
+    const tr=it.transform,[px,py]=v.convertToViewportPoint(tr[4],tr[5]),sc=v.scale,h=(it.height||Math.hypot(tr[2],tr[3]))*sc,w=(it.width||0)*sc;
+    let pos=0;const L=str.length||1;
+    for(const part of str.split(/(\s+)/)){if(part.trim()){const a=px+w*pos/L,b=px+w*(pos+part.length)/L;ws.push({t:part,x0:a/W,x1:b/W,y0:(py-h)/H,y1:py/H})}pos+=part.length}
+  }
+  ws.sort((a,b)=>a.y1-b.y1||a.x0-b.x0);
+  const lines=[];
+  for(const w of ws){const hh=w.y1-w.y0,l=lines[lines.length-1];
+    if(l&&Math.abs(l.y-w.y1)<hh*.6)l.w.push(w);else lines.push({y:w.y1,w:[w]})}
+  return lines.map(l=>l.w.sort((a,b)=>a.x0-b.x0)).map(l=>{const out=[];for(const w of l){const pv=out[out.length-1];if(pv&&w.x0-pv.x1>(w.y1-w.y0)*3)out.push({gap:1});out.push(w)}return out});
+}
+const RVOC=[['Hjónaherbergi','hjonaherbergi'],['Hjónaherbergi','hjonah',1],['Svefnherbergi','svefnherbergi'],['Svefnherbergi','svefnh',1],['Svefnherbergi','svefnherb',1],['Herbergi','herbergi'],['Herbergi','herb',1],
+ ['Barnaherbergi','barnaherbergi'],['Barnaherbergi','barnah',1],['Stofa','stofa'],['Setustofa','setustofa'],['Dagstofa','dagstofa'],['Borðstofa','bordstofa'],['Sjónvarpshol','sjonvarpshol'],['Sjónvarpsherbergi','sjonvarpsherbergi'],
+ ['Alrými','alrymi'],['Eldhús','eldhus'],['Eldhús','eldh',1],['Baðherbergi','badherbergi'],['Baðherbergi','badh',1],['Bað','bad',1],['Snyrting','snyrting'],['Salerni','salerni'],['WC','wc',1],
+ ['Þvottahús','thvottahus'],['Þvottahús','thvottah',1],['Þvottahús','thvh',1],['Þvottahús','thvhus',1],['Þvottahús','thv',1],['Forstofa','forstofa'],['Forstofa','fst',1],['Anddyri','anddyri'],['Inngangur','inngangur'],
+ ['Gangur','gangur'],['Hol','hol',1],['Geymsla','geymsla'],['Geymsla','geymslur'],['Geymsla','geymsl',1],['Geymsla','geym',1],['Fataherbergi','fataherbergi'],['Fataherbergi','fatah',1],
+ ['Vinnuherbergi','vinnuherbergi'],['Skrifstofa','skrifstofa'],['Bílskúr','bilskur'],['Sólstofa','solstofa'],['Garðskáli','gardskali'],['Stigi','stigi'],['Stigahús','stigahus'],['Stigagangur','stigagangur'],
+ ['Tæknirými','taeknirymi'],['Inntaksrými','inntaksrymi'],['Lagnarými','lagnarymi'],['Búr','bur',1],['Sauna','sauna'],['Gufubað','gufubad'],['Svalir','svalir'],['Verönd','verond']];
+const rnorm=s=>String(s||'').toLowerCase().replace(/þ/g,'th').replace(/ð/g,'d').replace(/æ/g,'ae').replace(/ö/g,'o').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let pr=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu}return pr[n]}
+function vocab(t){
+  const k=rnorm(t);if(k.length<2)return null;
+  let best=null;
+  for(const [disp,st,exact] of RVOC){
+    if(k===st)return disp;
+    if(exact)continue;
+    if(st.length>=6){const d=lev(k,st);if(d<=(st.length>=8?2:1)&&(!best||d<best.d))best={disp,d}}
+  }
+  // OCR les oft Þ sem b eða p
+  if(!best&&/^[bp]/.test(k)){const v=vocab('th'+k.slice(1));if(v)return v}
+  return best?best.disp:null;
+}
+function findRooms(lines){
+  const out=[];
+  for(const L of lines){
+    for(let i=0;i<L.length;i++){
+      const w=L[i];if(w.gap)continue;const d=vocab(w.t);if(!d)continue;
+      let name=d,used=[w],j=i+1;
+      // „Stofa og borðstofa“, „Stofa / borðstofa“
+      if(L[j]&&!L[j].gap&&/^(og|\/|&|\+)$/i.test(L[j].t)&&L[j+1]&&!L[j+1].gap){const d2=vocab(L[j+1].t);if(d2){name=d+(L[j].t.toLowerCase()==='og'?' og ':' / ')+d2.toLowerCase();used.push(L[j],L[j+1]);j+=2}}
+      // númer á eftir: „Svefnherbergi 1“, „Herb. 2“
+      if(L[j]&&!L[j].gap&&/^\d{1,2}[a-zA-Z]?$/.test(L[j].t)){name+=' '+L[j].t;used.push(L[j]);j++}
+      const x=(Math.min(...used.map(u=>u.x0))+Math.max(...used.map(u=>u.x1)))/2,y=(Math.min(...used.map(u=>u.y0))+Math.max(...used.map(u=>u.y1)))/2;
+      out.push({name,x:Math.round(x*1000)/1000,y:Math.round(y*1000)/1000});i=j-1;
+    }
+  }
+  // tvö eins heiti án númera → númera
+  const cnt={};out.forEach(o=>cnt[o.name]=(cnt[o.name]||0)+1);const k={};
+  out.forEach(o=>{if(cnt[o.name]>1&&!/\d$/.test(o.name)){k[o.name]=(k[o.name]||0)+1;o.name+=' '+k[o.name]}});
+  return out;
+}
+/* OCR fyrir myndir (Tesseract.js, sótt í fyrsta sinn, ~5 MB) */
+const TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+function loadScript(u){return new Promise((res,rej)=>{if(window.Tesseract)return res();const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=()=>rej(new Error('Náði ekki í textagreini (þarf net)'));document.head.appendChild(sc)})}
+async function ocrLines(blob,onp){
+  await loadScript(TESS);
+  const wk=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')onp&&onp(m.progress)}});
+  try{
+    const bm=await createImageBitmap(blob),W=bm.width,H=bm.height;
+    const {data}=await wk.recognize(blob);
+    return (data.lines||[]).map(l=>(l.words||[]).filter(w=>w.confidence>10).map(w=>({t:w.text,x0:w.bbox.x0/W,x1:w.bbox.x1/W,y0:w.bbox.y0/H,y1:w.bbox.y1/H})));
+  }finally{wk.terminate()}
+}
+/* Yfirlit: hak og nafn á hverju fundnu rými */
+function reviewRooms(p,plan,found,redraw,src){
+  const has=n=>p.rooms.find(r=>norm(r.name)===norm(n));
+  const rows=found.map((f,i)=>{const ex=has(f.name);return {...f,i,on:!(ex&&ex.pin),ex}});
+  if(!rows.length){dlg(`<h2>Engin rýmisheiti fundust</h2><p>${src==='pdf'?'Teikningin virðist ekki hafa texta sem hægt er að lesa (t.d. skönnuð). Prófaðu „Lesa rýmisheiti“ með textagreiningu.':'Textagreiningin fann engin þekkt rýmisheiti. Skráðu rýmin með því að ýta á teikninguna.'}</p><div class="row"><span class="sp"></span><button class="sec" id="rvx">Loka</button></div>`);$('rvx').onclick=()=>$('dlg').close();return}
+  dlg(`<h2>${rows.length} rými fundust</h2><p class="sub" style="font-size:14px">Á „${esc(plan.name)}“. Lagaðu nöfnin og taktu hakið af því sem á ekki heima hér. Rými sem eru þegar skráð fá merki á teikninguna.</p>
+   <div style="max-height:50vh;overflow:auto">${rows.map(r=>`<div class="row" style="padding:4px 0;flex-wrap:nowrap"><input type="checkbox" data-rv="${r.i}" ${r.on?'checked':''}><input data-rn="${r.i}" value="${esc(r.name)}" class="sp">${r.ex?`<small style="color:var(--mut);white-space:nowrap">${r.ex.pin?'á teikn.':'skráð'}</small>`:''}</div>`).join('')}</div>
+   <div class="row" style="margin-top:10px"><button id="rvok">Skrá rými</button><span class="sp"></span><button class="sec" id="rvx">Hætta við</button></div>`);
+  $('rvx').onclick=()=>$('dlg').close();
+  $('rvok').onclick=()=>{let nN=0,nP=0;
+    rows.forEach(r=>{if(!document.querySelector(`[data-rv="${r.i}"]`).checked)return;const nm=document.querySelector(`[data-rn="${r.i}"]`).value.trim();if(!nm)return;
+      const pin={plan:plan.id,x:r.x,y:r.y},ex=has(nm);
+      if(ex){ex.pin=pin;nP++}else{const q={id:uid(),name:nm,H:'',ceil:true,pin};p.rooms.push(q);if(!p.cur.room)p.cur.room=q.id;nN++}});
+    p.updated=Date.now();save();$('dlg').close();toast((nN?nN+' rými skráð':'')+(nN&&nP?', ':'')+(nP?nP+' merkt á teikningu':'')||'Ekkert skráð');redraw()};
+}
+async function ocrPlan(p,redraw){
+  const plan=p.plans.find(x=>x.id===p.planCur);if(!plan)return;
+  dlg('<h2>Les rýmisheiti…</h2><p class="sub" id="ocrp">Sæki textagreini (aðeins í fyrsta sinn)…</p>');
+  try{
+    const b=await IDB.get(plan.id);if(!b)throw new Error('Teikning fannst ekki');
+    const lines=await ocrLines(b,pr=>{const e=$('ocrp');if(e)e.textContent='Les texta… '+Math.round(pr*100)+'%'});
+    reviewRooms(p,plan,findRooms(lines),redraw,'ocr');
+  }catch(e){dlg(`<h2>Textagreining tókst ekki</h2><p>${esc(e.message||e)}</p><div class="row"><span class="sp"></span><button class="sec" id="rvx">Loka</button></div>`);$('rvx').onclick=()=>$('dlg').close()}
+}
+
 const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 const dataToBlob=async d=>(await fetch(d)).blob();
 /* Skrá vistuð í síma eða send (deiliglugginn) */
@@ -303,7 +398,7 @@ function planCard(p,mode){
    <div class="plan${PMOVE?' placing':''}" id="plan"><div class="pw" style="width:${mode==='sheet'?100:PZ*100}%"><img data-plan="${cur.id}" alt="${esc(cur.name)}" width="${cur.w}" height="${cur.h}">${pins}</div></div>
    ${mode==='measure'?`<div class="legend"><span><i class="o"></i>valið</span><span><i class="d"></i>${esc(CATS[cat]?.nm||'')} mælt</span><span><i></i>ómælt</span></div>`:''}
    ${mode==='rooms'?`<p class="sub" style="font-size:13px;margin:8px 0 0">${PMOVE?'<b>Ýttu þar sem rýmið á að vera.</b>':'Ýttu á teikninguna þar sem rými er til að skrá það. Ýttu á merki til að færa eða fjarlægja það.'}${unp?' '+unp+' rými eru ekki á teikningu.':''}</p>
-   <div class="row" style="margin-top:8px"><button class="sec" id="pAdd">+ Önnur teikning</button><button class="sec" id="pRen">Endurnefna</button><span class="sp"></span><button class="del" id="pDel">Eyða teikningu</button></div>`:''}
+   <div class="row" style="margin-top:8px"><button class="sec" id="pOcr">Lesa rýmisheiti</button><button class="sec" id="pAdd">+ Önnur teikning</button><button class="sec" id="pRen">Endurnefna</button><span class="sp"></span><button class="del" id="pDel">Eyða teikningu</button></div>`:''}
   </div>`;
 }
 let PMOVE=null;
@@ -313,6 +408,7 @@ function planBind(p,mode,redraw){
   app.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{PZ=Math.max(1,Math.min(4,PZ+(+b.dataset.z)*.5));const pw=app.querySelector('#plan .pw');if(pw)pw.style.width=PZ*100+'%'});
   app.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{p.planCur=b.dataset.pt;up();redraw()});
   if($('pAdd'))$('pAdd').onclick=()=>addPlan(p,redraw);
+  if($('pOcr'))$('pOcr').onclick=()=>ocrPlan(p,redraw);
   if($('pRen'))$('pRen').onclick=()=>{const c=p.plans.find(x=>x.id===p.planCur);dlg(`<h2>Heiti teikningar</h2><input id="prn" value="${esc(c.name)}"><div class="row" style="margin-top:10px"><button id="prok">Vista</button><button class="sec" id="prx">Hætta við</button></div>`);$('prn').focus();$('prok').onclick=()=>{c.name=$('prn').value.trim()||c.name;up();$('dlg').close();redraw()};$('prx').onclick=()=>$('dlg').close()};
   if($('pDel'))$('pDel').onclick=()=>{const c=p.plans.find(x=>x.id===p.planCur);ask('Eyða teikningunni „'+c.name+'“? Rýmin og mælingarnar halda sér.','Eyða',async()=>{p.plans=p.plans.filter(x=>x!==c);p.rooms.forEach(r=>{if(r.pin&&r.pin.plan===c.id)delete r.pin});p.planCur=p.plans[0]?.id;try{await IDB.del(c.id)}catch(e){}up();redraw()})};
   const pl=$('plan');if(!pl)return;
@@ -343,8 +439,13 @@ function addPlan(p,redraw){
     try{
       const pages=/pdf/i.test(file.type)||/\.pdf$/i.test(file.name)?await pdfToPlans(file):await imgToPlan(file);
       const base=file.name.replace(/\.[^.]+$/,'').slice(0,40)||'Teikning';
-      for(const [i,g] of pages.entries()){const id='pl'+uid();await IDB.put(id,g.blob);p.plans=p.plans||[];p.plans.push({id,name:pages.length>1?base+' – bls. '+(i+1):base,w:g.w,h:g.h});if(!i)p.planCur=id}
+      const added=[];
+      for(const [i,g] of pages.entries()){const id='pl'+uid();await IDB.put(id,g.blob);p.plans=p.plans||[];const pl={id,name:pages.length>1?base+' – bls. '+(i+1):base,w:g.w,h:g.h};p.plans.push(pl);added.push({pl,g});if(!i)p.planCur=id}
       p.updated=Date.now();save();$('dlg').close();toast(pages.length>1?pages.length+' síður lesnar':'Teikning komin');redraw();
+      // PDF með textalagi: finna rýmisheiti strax (fyrsta síða með heitum)
+      const hit=added.map(a=>({...a,f:a.g.lines?findRooms(a.g.lines):[]})).find(a=>a.f.length);
+      if(hit){p.planCur=hit.pl.id;save();redraw();reviewRooms(p,hit.pl,hit.f,redraw,'pdf')}
+      else if(added.length)setTimeout(()=>{dlg(`<h2>Lesa rýmisheiti af teikningunni?</h2><p>${added[0].g.lines?'PDF-skráin hefur engan texta sem hægt er að lesa beint (líklega skönnuð).':'Þetta er mynd.'} Textagreining getur reynt að finna rýmisheitin. Hún sækir um 5 MB í fyrsta sinn og tekur 5–20 sekúndur.</p><div class="row"><button id="ocrY">Lesa rýmisheiti</button><span class="sp"></span><button class="sec" id="ocrN">Nei, ég merki sjálfur</button></div>`);$('ocrY').onclick=()=>ocrPlan(p,redraw);$('ocrN').onclick=()=>$('dlg').close()},50);
     }catch(e){$('dlg').close();toast('Gat ekki lesið skrána: '+(e.message||e))}
   });
 }
@@ -719,7 +820,7 @@ const norm=s=>String(s||'').trim().toLowerCase();
 
 if(!navigator.bluetooth)btState('','Ekkert Bluetooth');
 route();
-window.__maelir={packet,S:()=>S};
+window.__maelir={packet,S:()=>S,findRooms,vocab,pdfLines};
 }
 </script>
 </body>

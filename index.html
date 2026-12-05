@@ -20,6 +20,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 input{font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 input.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 input.act{border-color:var(--acc2);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc2) 30%,transparent)}
+select{font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.wk:first-of-type{border-top:0}
+.wk .nm{grid-column:1/-1;display:flex;gap:8px}
 input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--acc)}
 label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
 header{position:sticky;top:0;z-index:5;background:var(--hd);color:#e9fbfb;padding:10px max(4vw,12px)}
@@ -74,6 +78,7 @@ h2{font-size:18px;margin:0 0 8px}
 .list a:first-child{border-top:0}
 .list small{color:var(--mut)}
 .m2{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rm select{grid-column:1/-1;min-height:38px;font-size:15px}
 .rm{display:grid;grid-template-columns:minmax(0,1fr) 92px auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .rm .ck{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mut);margin:0}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -119,15 +124,20 @@ const CATS={
   annad:{nm:'Annar flötur',how:'area',help:'Flatarmálshamur eða tvær lengdir.'}
 };
 const DEF={coats:{vegg:2,loft:2},spread:{vegg:8,loft:8}};
+const PCATS=[['Veggir','m²','walls'],['Loft','m²','ceil'],['Úthorn','lm','uthorn'],['Innhorn','lm','list'],['Annar flötur','m²','annad']];
+const VAT=0.24;
+const DEFWORKS=()=>['Endurmálun','Fullunnið','Skilað grunnað'].map((n,i)=>({id:'w'+(i+1),name:n,prices:{}}));
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
 if(!S)S={projects:[],settings:structuredClone(DEF)};
 S.settings=Object.assign(structuredClone(DEF),S.settings||{});
+if(!Array.isArray(S.settings.works))S.settings.works=DEFWORKS();
 const $=id=>document.getElementById(id);
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
 const f=(n,d=2)=>(Math.round(n*10**d)/10**d).toLocaleString('is-IS',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+const kr=n=>Math.round(n).toLocaleString('is-IS');
 const fin=(v,d=3)=>v===''||v==null||v===0?'':f(num(v),d);
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('v');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('v'),2600)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Gat ekki vistað í símanum')}};
@@ -181,6 +191,19 @@ function paint(t){
   add('vegg','Veggir',t.walls+t.annad);add('loft','Loft',t.ceil);
   return o;
 }
+
+/* Verkgerðir og tilboðsskrá */
+const W=id=>S.settings.works.find(w=>w.id===id)||null;
+const workOf=(p,r)=>W(r&&r.work)||W(p.work)||S.settings.works[0]||null;
+function offerLines(p){
+  const r2=x=>Math.round(x*100)/100,out=[];
+  for(const r of p.rooms){
+    const c=calcRoom(p,r),w=workOf(p,r);
+    for(const [nm,u,k] of PCATS){const q=c[k];if(q>0){const pr=num(w?.prices?.[nm]);out.push({area:r.name,name:nm,qty:r2(q),unit:u,work:w?.name||'',price:pr,total:r2(q)*pr})}}
+  }
+  return out;
+}
+const workSel=(sel,id,blank)=>`<select ${id}>${blank?`<option value="">${blank}</option>`:''}${S.settings.works.map(w=>`<option value="${w.id}" ${w.id===sel?'selected':''}>${esc(w.name)}</option>`).join('')}</select>`;
 
 /* ---------- Bluetooth ---------- */
 const SVC='02a6c0d0-0451-4000-b000-fb3210111989',CHR='02a6c0d1-0451-4000-b000-fb3210111989';
@@ -274,6 +297,7 @@ function route(){
   if(v==='v'&&p)vMeasure(p);
   else if(v==='r'&&p)vRooms(p);
   else if(v==='s'&&p)vSheet(p);
+  else if(v==='stillingar')vSettings();
   else vHome();
   hint();
 }
@@ -284,8 +308,8 @@ function vHome(){
   app.innerHTML=`<h1>Mælingar</h1><p class="sub">Verk sem þú hefur mælt upp. Mælingarnar vistast aðeins í þessum síma.</p>
   <div class="card"><div class="row"><input id="nn" class="sp" placeholder="Nafn verks, t.d. Lyngmói 1"><button id="np">+ Nýtt verk</button></div></div>
   <div class="card list">${S.projects.length?S.projects.slice().sort((a,b)=>b.updated-a.updated).map(p=>{const t=calcProject(p);return`<a href="#v-${p.id}"><span><b>${esc(p.name)}</b><br><small>${p.rooms.length} rými · ${new Date(p.updated).toLocaleDateString('is-IS')}</small></span><span class="m2">${f(t.walls+t.ceil+t.annad,1)} m²</span></a>`}).join(''):'<div class="empty">Ekkert verk enn.</div>'}</div>
-  <div class="row"><button class="sec" id="bk">Afrit</button><span class="sp"></span><a class="back" href="prof/">Prófunarsíða</a></div>`;
-  $('np').onclick=()=>{const n=$('nn').value.trim();if(!n){$('nn').focus();return}const p={id:uid(),name:n,address:'',H:'',created:Date.now(),updated:Date.now(),rooms:[],entries:[],cur:{cat:'vegg',room:null}};S.projects.push(p);save();go('r-'+p.id)};
+  <div class="row"><button class="sec" onclick="location.hash='stillingar'">Stillingar og einingaverð</button><button class="sec" id="bk">Afrit</button><span class="sp"></span><a class="back" href="prof/">Prófunarsíða</a></div>`;
+  $('np').onclick=()=>{const n=$('nn').value.trim();if(!n){$('nn').focus();return}const p={id:uid(),name:n,address:'',H:'',work:S.settings.works[0]?.id||'',created:Date.now(),updated:Date.now(),rooms:[],entries:[],cur:{cat:'vegg',room:null}};S.projects.push(p);save();go('r-'+p.id)};
   $('nn').onkeydown=e=>{if(e.key==='Enter')$('np').click()};
   $('bk').onclick=backup;
 }
@@ -298,14 +322,14 @@ function vRooms(p){
     <div class="card"><div class="row"><div class="sp"><label>Heiti verks</label><input id="pn" value="${esc(p.name)}"></div><div class="sp"><label>Heimilisfang</label><input id="pa" value="${esc(p.address)}"></div></div></div>
     <div class="card"><h2>Rými</h2><p class="sub" style="font-size:14px">Skráðu öll rými fyrst. Eigin lofthæð þarf aðeins ef hún er önnur en sameiginlega lofthæðin. Hakaðu af „mála“ ef loftið er ekki málað.</p>
      <div class="rm" style="border:0;padding-top:0"><span class="lab" style="margin:0">Nafn</span><span class="lab" style="margin:0;text-align:right">Eigin lofthæð</span><span class="lab" style="margin:0">Loft</span><span></span></div>
-     ${p.rooms.map((r,i)=>`<div class="rm" data-i="${i}"><input data-f="name" value="${esc(r.name)}"><input class="num" inputmode="decimal" data-m data-lbl="Lofthæð – ${esc(r.name)}" data-f="H" value="${fin(r.H)}" placeholder="${p.H?f(num(p.H),2):''}"><label class="ck"><input type="checkbox" data-f="ceil" ${r.ceil?'checked':''}>mála</label><button class="del" data-rm="${i}" aria-label="Eyða rými">✕</button></div>`).join('')||'<div class="empty">Ekkert rými enn.</div>'}
+     ${p.rooms.map((r,i)=>`<div class="rm" data-i="${i}"><input data-f="name" value="${esc(r.name)}"><input class="num" inputmode="decimal" data-m data-lbl="Lofthæð – ${esc(r.name)}" data-f="H" value="${fin(r.H)}" placeholder="${p.H?f(num(p.H),2):''}"><label class="ck"><input type="checkbox" data-f="ceil" ${r.ceil?'checked':''}>mála</label><button class="del" data-rm="${i}" aria-label="Eyða rými">✕</button>${S.settings.works.length>1?workSel(r.work||'','data-f="work" aria-label="Verkgerð"','Verkgerð: sama og verkið ('+esc(workOf(p,null)?.name||'')+')'):''}</div>`).join('')||'<div class="empty">Ekkert rými enn.</div>'}
      <div class="row" style="margin-top:10px"><input id="rn" class="sp" placeholder="T.d. Stofa" enterkeyhint="enter"><button id="ar">+ Rými</button></div>
     </div>
     <div class="row"><button id="gm">Byrja að mæla</button><span class="sp"></span><button class="del" id="dp">Eyða verki</button></div>`;
     const up=()=>{p.updated=Date.now();save()};
     $('pn').onchange=e=>{p.name=e.target.value.trim()||p.name;up()};
     $('pa').onchange=e=>{p.address=e.target.value.trim();up()};
-    app.querySelectorAll('.rm[data-i]').forEach(row=>{const r=p.rooms[+row.dataset.i];row.querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{const k=el.dataset.f;if(k==='ceil')r.ceil=el.checked;else if(k==='H'){r.H=el.value?num(el.value):'';el.value=fin(r.H)}else r.name=el.value.trim()||r.name;up()})});
+    app.querySelectorAll('.rm[data-i]').forEach(row=>{const r=p.rooms[+row.dataset.i];row.querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{const k=el.dataset.f;if(k==='work')r.work=el.value;else if(k==='ceil')r.ceil=el.checked;else if(k==='H'){r.H=el.value?num(el.value):'';el.value=fin(r.H)}else r.name=el.value.trim()||r.name;up()})});
     app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const r=p.rooms[+b.dataset.rm];const n=p.entries.filter(e=>e.room===r.id).length;ask('Eyða „'+r.name+'“'+(n?' og '+n+' mælingum':'')+'?','Eyða',()=>{p.rooms=p.rooms.filter(x=>x!==r);p.entries=p.entries.filter(e=>e.room!==r.id);if(p.cur.room===r.id)p.cur.room=p.rooms[0]?.id||null;up();draw()})});
     const add=()=>{const n=$('rn').value.trim();if(!n){$('rn').focus();return}const r={id:uid(),name:n,H:'',ceil:true};p.rooms.push(r);if(!p.cur.room)p.cur.room=r.id;up();draw();$('rn').focus()};
     $('ar').onclick=add;$('rn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
@@ -330,7 +354,8 @@ function vMeasure(p){
     app.innerHTML=`<div class="row"><a class="back" href="#">‹ Verk</a><span class="sp"></span><a class="back" href="#r-${p.id}">Rými og stillingar</a></div>
     <h1>${esc(p.name)}</h1>
     <div class="card">
-     <div class="row" style="align-items:end"><div style="width:160px"><label>Sameiginleg lofthæð (m)</label><input class="num" inputmode="decimal" id="ph" data-m data-lbl="Sameiginleg lofthæð" value="${fin(p.H)}"></div><p class="sub sp" style="margin:0 0 10px;font-size:13px">Ýttu á reitinn og mældu, eða skrifaðu.</p></div>
+     <div class="row" style="align-items:end"><div style="width:160px"><label>Sameiginleg lofthæð (m)</label><input class="num" inputmode="decimal" id="ph" data-m data-lbl="Sameiginleg lofthæð" value="${fin(p.H)}"></div><div class="sp" style="min-width:150px"><label>Verkgerð (verð)</label>${workSel(p.work,'id="pw"')}</div></div>
+     <p class="sub" style="margin:6px 0 0;font-size:13px">Ýttu á lofthæðarreitinn og mældu, eða skrifaðu. Rými með aðra verkgerð stillirðu undir „Rými og stillingar“.</p>
     </div>
     <div class="card">
      <p class="lab">Hvað ertu að mæla?</p>
@@ -348,11 +373,12 @@ function vMeasure(p){
      <div class="row" style="margin-top:10px"><input class="num sp" id="man" inputmode="decimal" placeholder="${C.how==='area'?'B og H, t.d. 0,9 2,1':'Lengd, t.d. 3,45'}"><button class="sec" id="manB">Skrá</button></div>
     </div>`:''}
     <div class="card"><div class="big"><b>${f(t.walls,1)}</b><span>m² veggir nettó</span><b style="margin-left:10px">${f(t.ceil,1)}</b><span>m² loft</span></div>
-     <p class="sub" style="margin:6px 0 0;font-size:14px">${t.uthorn?f(t.uthorn,1)+' lm úthorn · ':''}${t.list?f(t.list,1)+' lm innhorn · ':''}${t.opN?t.opN+' op, frádráttur '+f(t.opDed,2)+' m²':'Engin op skráð'}</p></div>
+     ${(()=>{const ol=offerLines(p),tot=ol.reduce((a,l)=>a+l.total,0);return tot?`<div class="big" style="margin-top:6px"><b style="font-size:22px">${kr(tot)} kr.</b><span>tilboð m/vsk</span></div>`:''})()}<p class="sub" style="margin:6px 0 0;font-size:14px">${t.uthorn?f(t.uthorn,1)+' lm úthorn · ':''}${t.list?f(t.list,1)+' lm innhorn · ':''}${t.opN?t.opN+' op, frádráttur '+f(t.opDed,2)+' m²':'Engin op skráð'}</p></div>
     <div class="row"><button id="sh">Mælingablað og efni</button><button class="sec" id="se">Senda mælingu</button><span class="sp"></span><button class="sec" id="undo" ${p.entries.length?'':'disabled'}>Afturkalla síðustu</button></div>`;
     hint();
     const up=()=>{p.updated=Date.now();save()};
     $('ph').onchange=e=>{p.H=e.target.value?num(e.target.value):'';up();draw()};
+    $('pw').onchange=e=>{p.work=e.target.value;up();draw()};
     app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{p.cur.cat=b.dataset.cat;pending=null;up();draw()});
     app.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{p.cur.room=b.dataset.room;pending=null;up();draw()});
     app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{p.entries=p.entries.filter(e=>e.id!==b.dataset.del);up();draw()});
@@ -404,6 +430,7 @@ function vSheet(p){
    ${p.rooms.flatMap(r=>ops.filter(e=>e.room===r.id).map(e=>{const a=entArea(p,e),n=N(e);return`<tr><td>${esc(r.name)}</td><td>${f(e.a,2)} × ${f(e.b,2)}${n>1?' <b>×'+n+'</b>':''}</td><td>${f(a*n)}</td><td>${opDed(a)?'−'+f(opDed(a)*n):'–'}</td></tr>`})).join('')}
    <tr class="sum"><td>${t.opN} op</td><td></td><td>${f(t.opArea)}</td><td>−${f(t.opDed)}</td></tr></table></div>`:'<div class="empty">Engin op skráð.</div>'}
   </div>
+  ${offerCard(p)}
   <div class="card"><h2>Efnisáætlun</h2>
    <div class="scroll"><table><tr><th>Flötur</th><th>m²</th><th>Umferðir</th><th>m²/l</th><th>Lítrar</th></tr>
    ${pt.map(x=>`<tr><td>${x.nm}</td><td>${f(x.m2,1)}</td><td><input class="num" inputmode="decimal" data-c="${x.k}" value="${f(x.coats,0)}" style="width:64px;min-height:36px"></td><td><input class="num" inputmode="decimal" data-s="${x.k}" value="${f(x.spread,1)}" style="width:70px;min-height:36px"></td><td><b>${f(x.l,1)}</b></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Engir fletir mældir.</td></tr>'}
@@ -411,10 +438,22 @@ function vSheet(p){
    <p class="sub" style="margin:8px 0 0;font-size:13px">Drjúgleiki (m²/l) er á dósinni – oftast 6–10 m²/l. Bættu við 5–10% vegna rýrnunar.</p>
   </div>
   <div class="row"><button id="cp">Afrita sem texta</button><button class="sec" id="se">Senda mælingu</button></div>`;
+  if($('pw2'))$('pw2').onchange=e=>{p.work=e.target.value;p.updated=Date.now();save();vSheet(p)};
   app.querySelectorAll('[data-c]').forEach(el=>el.onchange=()=>{s.coats[el.dataset.c]=num(el.value)||1;save();vSheet(p)});
   app.querySelectorAll('[data-s]').forEach(el=>el.onchange=()=>{s.spread[el.dataset.s]=num(el.value)||8;save();vSheet(p)});
   $('cp').onclick=()=>copy(sheetText(p),'Mælingablað afritað');
   $('se').onclick=()=>sendOut(p);
+}
+function offerCard(p){
+  const L=offerLines(p),tot=L.reduce((a,l)=>a+l.total,0),miss=L.filter(l=>!l.price).length;
+  const works=[...new Set(L.map(l=>l.work))];
+  return `<div class="card"><div class="row" style="align-items:end"><h2 class="sp" style="margin:0">Tilboðsskrá</h2><div style="min-width:170px"><label>Verkgerð verksins</label>${workSel(p.work,'id="pw2"')}</div></div>
+   ${L.length?`<div class="scroll" style="margin-top:10px"><table><tr><th>Liður</th><th>Magn</th><th>Ein.</th><th>Ein.verð</th><th>Samtals</th></tr>
+   ${p.rooms.map(r=>{const ls=L.filter(l=>l.area===r.name);return ls.length?`<tr><td colspan="5" style="font-weight:700;padding-top:12px">${esc(r.name)}${works.length>1?` <small style="color:var(--mut);font-weight:600">· ${esc(ls[0].work)}</small>`:''}</td></tr>`+ls.map(l=>`<tr><td>${esc(l.name)}</td><td>${f(l.qty)}</td><td>${l.unit}</td><td class="${l.price?'':'mut'}">${l.price?kr(l.price):'–'}</td><td>${l.price?kr(l.total):''}</td></tr>`).join(''):''}).join('')}
+   <tr class="sum"><td>Samtals m/vsk</td><td></td><td></td><td></td><td>${kr(tot)}</td></tr>
+   <tr><td>Án vsk</td><td></td><td></td><td></td><td>${kr(tot/(1+VAT))}</td></tr></table></div>
+   ${miss?`<p class="warn" style="margin:10px 0 0">${miss} liðir án einingaverðs. <a class="back" href="#stillingar">Setja inn verð ›</a></p>`:''}`:'<div class="empty">Engir fletir mældir.</div>'}
+  </div>`;
 }
 function sheetText(p){
   const t=calcProject(p);
@@ -425,20 +464,15 @@ function sheetText(p){
   }
   s+=`\nSAMTALS\n  Veggir ${f(t.walls)} m²\n  Loft ${f(t.ceil)} m²`+(t.uthorn?`\n  Úthorn ${f(t.uthorn)} lm`:'')+(t.list?`\n  Innhorn ${f(t.list)} lm`:'')+(t.annad?`\n  Annað ${f(t.annad)} m²`:'')+`\n  Op: ${t.opN} stk, frádráttur ${f(t.opDed)} m² (op undir ${OP_LIMIT} m² ekki dregin frá)\n\nEFNI\n`;
   for(const x of paint(t))s+=`  ${x.nm}: ${f(x.m2,1)} m² × ${f(x.coats,0)} umf. / ${f(x.spread,1)} m²/l = ${f(x.l,1)} l\n`;
+  const L=offerLines(p),tot=L.reduce((a,l)=>a+l.total,0);
+  if(tot){s+=`\nTILBOÐSSKRÁ (m/vsk)\n`;for(const r of p.rooms){const ls=L.filter(l=>l.area===r.name);if(!ls.length)continue;s+=`${r.name} – ${ls[0].work}\n`;for(const l of ls)s+=`  ${l.name}: ${f(l.qty)} ${l.unit} × ${kr(l.price)} = ${kr(l.total)} kr.\n`}
+    s+=`Samtals ${kr(tot)} kr. m/vsk (${kr(tot/(1+VAT))} kr. án vsk)\n`}
   return s;
 }
 
 /* Útflutningur í tilboð (Lesa inn mælingu) */
 function exportObj(p){
-  const r2=x=>Math.round(x*100)/100,lines=[];
-  for(const r of p.rooms){
-    const c=calcRoom(p,r);
-    if(c.walls>0)lines.push({area:r.name,name:'Veggir',qty:r2(c.walls),unit:'m²'});
-    if(c.ceil>0)lines.push({area:r.name,name:'Loft',qty:r2(c.ceil),unit:'m²'});
-    if(c.uthorn>0)lines.push({area:r.name,name:'Úthorn',qty:r2(c.uthorn),unit:'lm'});
-    if(c.list>0)lines.push({area:r.name,name:'Innhorn',qty:r2(c.list),unit:'lm'});
-    if(c.annad>0)lines.push({area:r.name,name:'Annar flötur',qty:r2(c.annad),unit:'m²'});
-  }
+  const r2=x=>Math.round(x*100)/100,lines=offerLines(p).map(l=>Object.assign({area:l.area,name:l.name,qty:l.qty,unit:l.unit},l.work?{work:l.work}:{},l.price?{price:l.price}:{}));
   const t=calcProject(p);
   return{app:'maelir',v:2,exported:new Date().toISOString(),project:{name:p.name,address:p.address,H:num(p.H)},opRule:{limit:OP_LIMIT},
     rooms:p.rooms.map(r=>({name:r.name,H:num(r.H)||num(p.H),ceil:!!r.ceil,entries:p.entries.filter(e=>e.room===r.id).map(e=>Object.assign({cat:e.cat,a:e.a},e.b?{b:e.b}:{},N(e)>1?{n:N(e)}:{}))})),
@@ -459,6 +493,28 @@ function sendOut(p){
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Afritun mistókst – haltu inni í textanum og afritaðu')}}
 function dlg(html){const d=$('dlg');d.innerHTML=html;if(!d.open)d.showModal()}
 function ask(q,ok,fn){dlg(`<p style="font-size:17px">${esc(q)}</p><div class="row"><button id="aok" style="background:var(--bad)">${esc(ok)}</button><button class="sec" id="ano">Hætta við</button></div>`);$('aok').onclick=()=>{$('dlg').close();fn()};$('ano').onclick=()=>$('dlg').close()}
+function vSettings(){
+  const s=S.settings;
+  const draw=()=>{
+    app.innerHTML=`<a class="back" href="#">‹ Öll verk</a><h1>Stillingar</h1>
+    <div class="card"><h2>Verkgerðir og einingaverð</h2><p class="sub" style="font-size:14px">Verð m/vsk á einingu. Veldu verkgerð á verkið (eða einstök rými) og mælingablaðið reiknar tilboðsskrána. Verðin fylgja líka þegar þú sendir mælinguna.</p>
+     ${s.works.map((w,i)=>`<div class="wk" data-i="${i}"><div class="nm"><input data-w="name" value="${esc(w.name)}" style="font-weight:700"><button class="del" data-wd="${i}" aria-label="Eyða verkgerð">✕</button></div>
+      ${PCATS.map(([nm,u])=>`<div><label>${nm} (kr./${u})</label><input class="num" inputmode="numeric" data-p="${esc(nm)}" value="${w.prices?.[nm]?num(w.prices[nm]):''}"></div>`).join('')}</div>`).join('')||'<div class="empty">Engin verkgerð.</div>'}
+     <div class="row" style="margin-top:10px"><input id="wn" class="sp" placeholder="T.d. Sandspörslun og málun"><button id="wa">+ Verkgerð</button></div>
+    </div>
+    <div class="card"><h2>Efnisáætlun (sjálfgefið)</h2>
+    ${[['vegg','Veggir'],['loft','Loft']].map(([k,n])=>`<div class="row" style="margin-bottom:8px"><b style="width:70px">${n}</b><div class="sp"><label>Umferðir</label><input class="num" inputmode="decimal" data-c="${k}" value="${f(s.coats[k],0)}"></div><div class="sp"><label>m²/l</label><input class="num" inputmode="decimal" data-s="${k}" value="${f(s.spread[k],1)}"></div></div>`).join('')}</div>`;
+    app.querySelectorAll('.wk').forEach(row=>{const w=s.works[+row.dataset.i];w.prices=w.prices||{};
+      row.querySelector('[data-w]').onchange=e=>{w.name=e.target.value.trim()||w.name;save()};
+      row.querySelectorAll('[data-p]').forEach(el=>el.onchange=()=>{const v=num(el.value);if(v>0)w.prices[el.dataset.p]=v;else delete w.prices[el.dataset.p];save();toast('Vistað')})});
+    app.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const w=s.works[+b.dataset.wd];ask('Eyða verkgerðinni „'+w.name+'“?','Eyða',()=>{s.works=s.works.filter(x=>x!==w);save();draw()})});
+    const add=()=>{const n=$('wn').value.trim();if(!n){$('wn').focus();return}s.works.push({id:uid(),name:n,prices:{}});save();draw()};
+    $('wa').onclick=add;$('wn').onkeydown=e=>{if(e.key==='Enter')add()};
+    app.querySelectorAll('[data-c]').forEach(el=>el.onchange=()=>{s.coats[el.dataset.c]=num(el.value)||1;save();toast('Vistað')});
+    app.querySelectorAll('[data-s]').forEach(el=>el.onchange=()=>{s.spread[el.dataset.s]=num(el.value)||8;save();toast('Vistað')});
+  };
+  draw();
+}
 function backup(){
   const txt=JSON.stringify(S);
   dlg(`<h2>Afrit</h2><p>Öll verk og stillingar. Afritaðu textann og geymdu hann, eða límdu inn afrit til að endurheimta.</p>

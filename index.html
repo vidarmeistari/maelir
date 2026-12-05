@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prófun á GLM-mæli</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&display=swap">
+<style>
+/* VOICE: verkstæðisleg, skýr, stutt – prófunartól
+   IDEA: skjár mælisins sjálfs – stór tala á dökkum grunni
+   PICTURE: stóra mælitalan í metrum
+   COLOUR and TYPE: Bosch-blágrænt #00a3a8 á dökku, Barlow
+   LAYOUT: einn dálkur: staða, stór tala, hnappur, skrá */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f7,#0e1417);--ink:light-dark(#10191d,#e8eef0);--card:light-dark(#fff,#172126);--mut:light-dark(#5b6a70,#93a4ab);--acc:#00a3a8;--bad:#e0483e;--ok:#2fa866}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Barlow",system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:28px;line-height:1.1;margin:4px 0 6px}
+p.sub{color:var(--mut);margin:0 0 18px}
+.disp{background:#0b1114;color:#e9fbfb;border-radius:18px;padding:22px 20px;box-shadow:inset 0 0 0 2px #1f2d33}
+.disp .lb{font-size:13px;color:#8fb3b6}
+.disp .v{font-size:clamp(48px,16vw,84px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:6px 0 2px;white-space:nowrap}
+.disp .v small{font-size:.38em;font-weight:600;color:#8fb3b6;margin-left:6px}
+.st{display:flex;align-items:center;gap:8px;margin:14px 0;font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mut);flex:none}
+.st.ok .dot{background:var(--ok)}.st.bad .dot{background:var(--bad)}.st.wait .dot{background:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{font:inherit;font-weight:600;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px light-dark(#cfd8db,#2a3a40)}
+button:disabled{opacity:.5}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:16px}
+.card h2{font-size:17px;margin:0 0 8px}
+ol{margin:0;padding-left:20px}
+ul.ms{list-style:none;margin:0;padding:0}
+ul.ms li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid light-dark(#e6ecee,#24323a);font-variant-numeric:tabular-nums}
+ul.ms li:first-child{border-top:0}
+pre{overflow-x:auto;font-size:13px;margin:0;white-space:pre-wrap;word-break:break-all;color:var(--mut);max-height:260px}
+.empty{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Prófun á GLM-mæli</h1>
+<p class="sub">Staðfestir að síminn nái sambandi við Bosch GLM 50-27 C og lesi mælingar.</p>
+
+<div class="disp"><div class="lb">Síðasta mæling</div><div class="v" id="val">–,––– <small>m</small></div><div class="lb" id="cnt">Engin mæling enn</div></div>
+
+<div class="st" id="st"><span class="dot"></span><span id="stT">Athuga hvort vafrinn styður Bluetooth…</span></div>
+
+<div class="row">
+<button id="go">Tengjast mæli</button>
+<button id="cp" class="sec">Afrita skrá</button>
+</div>
+
+<div class="card"><h2>Svona prófarðu</h2>
+<ol><li>Opnaðu síðuna í <b>Chrome</b> á Android-símanum, kveiktu á Bluetooth og staðsetningu.</li>
+<li>Kveiktu á mælinum og á Bluetooth í honum (Bluetooth-takkinn).</li>
+<li>Ýttu á „Tengjast mæli“ og veldu GLM í listanum.</li>
+<li>Mældu 2–3 sinnum. Tölurnar eiga að birtast hér.</li>
+<li>Ýttu á „Afrita skrá“ og límdu hana í spjallið við Claude.</li></ol></div>
+
+<div class="card"><h2>Mælingar</h2><ul class="ms" id="ms"><li class="empty">Engar enn</li></ul></div>
+<div class="card"><h2>Tækniskrá</h2><pre id="log"></pre></div>
+</main>
+<script>
+{
+const SVC='02a6c0d0-0451-4000-b000-fb3210111989', CHR='02a6c0d1-0451-4000-b000-fb3210111989';
+const SYNC=new Uint8Array([0xC0,0x55,0x02,0x01,0x00,0x1A]);
+const $=id=>document.getElementById(id);
+const lines=[], ms=[];
+let ch=null, dev=null;
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ');
+const log=t=>{const s=new Date().toLocaleTimeString('is-IS')+'  '+t;lines.push(s);$('log').textContent=lines.slice(-80).join('\n')};
+const st=(cls,t)=>{$('st').className='st '+cls;$('stT').textContent=t};
+const fmt=m=>m.toFixed(3).replace('.',',');
+
+function onData(e){
+  const b=new Uint8Array(e.target.value.buffer);
+  log('← '+hex(b));
+  if(b.length>=11&&b[0]===0xC0&&b[1]===0x55&&b[2]===0x10&&b[3]===0x06){
+    const m=new DataView(b.buffer).getFloat32(7,true);
+    ms.unshift({m,t:new Date(),raw:hex(b.slice(4,7))});
+    $('val').innerHTML='';$('val').append(fmt(m));const s=document.createElement('small');s.textContent='m';$('val').append(s);
+    $('cnt').textContent=ms.length+(ms.length===1?' mæling':' mælingar');
+    $('ms').innerHTML='';
+    for(const x of ms){const li=document.createElement('li');const a=document.createElement('span');a.textContent=fmt(x.m)+' m';const c=document.createElement('span');c.className='empty';c.textContent=x.t.toLocaleTimeString('is-IS')+' · '+x.raw;li.append(a,c);$('ms').append(li)}
+  }
+}
+
+async function connect(){
+  $('go').disabled=true;
+  try{
+    st('wait','Bíð eftir að þú veljir mæli…');
+    dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:'GLM'}],optionalServices:[SVC]});
+    log('Valið tæki: '+(dev.name||'(nafnlaust)'));
+    dev.addEventListener('gattserverdisconnected',()=>{st('bad','Samband rofnaði – ýttu aftur á Tengjast');log('Samband rofnaði');$('go').disabled=false});
+    st('wait','Tengist '+(dev.name||'mæli')+'…');
+    const srv=await dev.gatt.connect();
+    const svc=await srv.getPrimaryService(SVC);
+    ch=await svc.getCharacteristic(CHR);
+    const p=ch.properties;log('Eiginleikar: '+Object.keys(Object.getOwnPropertyDescriptors(Object.getPrototypeOf(p))).filter(k=>{try{return p[k]===true}catch(e){return false}}).join(', '));
+    ch.addEventListener('characteristicvaluechanged',onData);
+    await ch.startNotifications();log('Hlustun virk');
+    await ch.writeValue(SYNC);log('→ '+hex(SYNC)+' (sync-hamur)');
+    st('ok','Tengt við '+(dev.name||'mæli')+' – mældu núna');
+  }catch(e){
+    log('VILLA '+e.name+': '+e.message);
+    if(e.name==='NotFoundError')st('bad','Ekkert tæki valið – reyndu aftur');
+    else if(e.name==='SecurityError')st('bad','Vafrinn bannar Bluetooth á þessari síðu ('+e.message+')');
+    else st('bad','Villa: '+e.message);
+    $('go').disabled=false;
+  }
+}
+
+$('go').addEventListener('click',connect);
+$('cp').addEventListener('click',async()=>{
+  const t='GLM-prófun\n'+navigator.userAgent+'\n\n'+lines.join('\n');
+  try{await navigator.clipboard.writeText(t);$('cp').textContent='Afritað ✓'}catch(e){$('cp').textContent='Gat ekki afritað';log('Afritun mistókst: '+e.message)}
+  setTimeout(()=>$('cp').textContent='Afrita skrá',2000);
+});
+
+log('Vafri: '+navigator.userAgent);
+if(!('bluetooth' in navigator)){st('bad','Þessi vafri styður ekki Bluetooth (notaðu Chrome á Android)');log('navigator.bluetooth vantar');$('go').disabled=true}
+else{
+  log('navigator.bluetooth til staðar; örugg síða: '+window.isSecureContext+'; í ramma: '+(window.top!==window));
+  (navigator.bluetooth.getAvailability?navigator.bluetooth.getAvailability():Promise.resolve(true))
+   .then(a=>{st(a?'':'bad',a?'Tilbúið – ýttu á Tengjast mæli':'Bluetooth virðist slökkt í símanum');log('Bluetooth tiltækt: '+a)})
+   .catch(e=>{st('bad','Vafrinn bannar Bluetooth hér ('+e.name+')');log('getAvailability: '+e.name+': '+e.message)});
+}
+}
+</script>
+</body>
+</html>

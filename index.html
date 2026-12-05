@@ -95,6 +95,27 @@ td.mut{color:var(--mut)}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(520px,94vw);padding:16px}
 dialog::backdrop{background:#0008}
 textarea{width:100%;min-height:160px;font:13px/1.4 monospace;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
+.phead,.ponly,.psec{display:none}
+@media print{
+ @page{margin:14mm}
+ :root{color-scheme:light}
+ body{background:#fff;color:#000;padding:0;font-size:12pt}
+ header,.back,.row button,button,.toast,dialog,.warn a,.noprint{display:none!important}
+ main{max-width:none;padding:0}
+ .card{box-shadow:none;padding:0;margin:0 0 14px;background:none;break-inside:auto}
+ select,input{display:none!important}
+ .ponly{display:inline}
+ .phead{display:block;margin-bottom:14px}
+ .phead .co{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #152D4C;padding-bottom:8px;margin-bottom:12px;font-size:10pt;color:#333}
+ .phead .co b{font-size:13pt;color:#152D4C}
+ .phead h1{font-size:20pt;margin:0 0 2px}
+ h1.scr,p.scr{display:none}
+ td,th{border-color:#bbb;padding:5px 4px}
+ .scroll{overflow:visible}
+ body.p-offer main>*:not(.phead):not(#offercard){display:none!important}
+ .psec{display:block}
+ body.p-offer .psec{display:none!important}
+}
 @media(max-width:520px){.read b{font-size:26px}.brand span{display:none}.rm{grid-template-columns:minmax(0,1fr) 80px auto auto}}
 </style>
 </head>
@@ -123,7 +144,7 @@ const CATS={
   op:{nm:'Hurðir / gluggar',how:'area',help:'Flatarmálshamur eða breidd + hæð. Op undir 2 m² dragast ekki frá; af stærri opum dregst aðeins það sem er umfram 2 m². Margir eins? Ýttu á + á línunni.'},
   annad:{nm:'Annar flötur',how:'area',help:'Flatarmálshamur eða tvær lengdir.'}
 };
-const DEF={coats:{vegg:2,loft:2},spread:{vegg:8,loft:8}};
+const DEF={coats:{vegg:2,loft:2},spread:{vegg:8,loft:8},company:{}};
 const PCATS=[['Veggir','m²','walls'],['Loft','m²','ceil'],['Úthorn','lm','uthorn'],['Innhorn','lm','list'],['Annar flötur','m²','annad']];
 const VAT=0.24;
 const DEFWORKS=()=>['Endurmálun','Fullunnið','Skilað grunnað'].map((n,i)=>({id:'w'+(i+1),name:n,prices:{}}));
@@ -417,8 +438,11 @@ function unitTot(cat,rc,ents){
 function vSheet(p){
   const rows=p.rooms.map(r=>({r,c:calcRoom(p,r)})),t=calcProject(p),pt=paint(t),s=S.settings;
   const ops=p.entries.filter(e=>e.cat==='op');
+  const co=S.settings.company||{},w=workOf(p,null);
   app.innerHTML=`<a class="back" href="#v-${p.id}">‹ Mæla</a>
-  <h1>Mælingablað</h1><p class="sub">${esc(p.name)}${p.address?' · '+esc(p.address):''} · ${new Date().toLocaleDateString('is-IS')}${p.H?' · lofthæð '+f(num(p.H),2)+' m':''}</p>
+  <div class="phead">${co.name?`<div class="co"><div><b>${esc(co.name)}</b>${co.kt?'<br>Kt. '+esc(co.kt):''}</div><div style="text-align:right">${[co.phone,co.email].filter(Boolean).map(esc).join('<br>')}</div></div>`:''}
+   <h1 id="ptitle">Mælingablað</h1><div>${esc(p.name)}${p.address?' · '+esc(p.address):''} · ${new Date().toLocaleDateString('is-IS')}${w?` · Verkgerð: ${esc(w.name)}`:''}</div></div>
+  <h1 class="scr">Mælingablað</h1><p class="sub scr">${esc(p.name)}${p.address?' · '+esc(p.address):''} · ${new Date().toLocaleDateString('is-IS')}${p.H?' · lofthæð '+f(num(p.H),2)+' m':''}</p>
   ${t.noH?`<div class="warn">${t.noH} veggmælingar vantar lofthæð og eru ekki taldar með.</div>`:''}
   <div class="card scroll"><table>
    <tr><th>Rými</th><th>Veggir brúttó</th><th>Frádr.</th><th>Veggir nettó</th><th>Loft</th><th>Úthorn lm</th>${t.list?'<th>Innhorn lm</th>':''}${t.annad?'<th>Annað m²</th>':''}</tr>
@@ -433,11 +457,15 @@ function vSheet(p){
   ${offerCard(p)}
   <div class="card"><h2>Efnisáætlun</h2>
    <div class="scroll"><table><tr><th>Flötur</th><th>m²</th><th>Umferðir</th><th>m²/l</th><th>Lítrar</th></tr>
-   ${pt.map(x=>`<tr><td>${x.nm}</td><td>${f(x.m2,1)}</td><td><input class="num" inputmode="decimal" data-c="${x.k}" value="${f(x.coats,0)}" style="width:64px;min-height:36px"></td><td><input class="num" inputmode="decimal" data-s="${x.k}" value="${f(x.spread,1)}" style="width:70px;min-height:36px"></td><td><b>${f(x.l,1)}</b></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Engir fletir mældir.</td></tr>'}
+   ${pt.map(x=>`<tr><td>${x.nm}</td><td>${f(x.m2,1)}</td><td><span class="ponly">${f(x.coats,0)}</span><input class="num" inputmode="decimal" data-c="${x.k}" value="${f(x.coats,0)}" style="width:64px;min-height:36px"></td><td><span class="ponly">${f(x.spread,1)}</span><input class="num" inputmode="decimal" data-s="${x.k}" value="${f(x.spread,1)}" style="width:70px;min-height:36px"></td><td><b>${f(x.l,1)}</b></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Engir fletir mældir.</td></tr>'}
    </table></div>
    <p class="sub" style="margin:8px 0 0;font-size:13px">Drjúgleiki (m²/l) er á dósinni – oftast 6–10 m²/l. Bættu við 5–10% vegna rýrnunar.</p>
   </div>
-  <div class="row"><button id="cp">Afrita sem texta</button><button class="sec" id="se">Senda mælingu</button></div>`;
+  <div class="row"><button id="pr1">Prenta tilboðsskrá</button><button class="sec" id="pr2">Prenta mælingablað</button></div>
+  <div class="row" style="margin-top:8px"><button class="sec" id="cp">Afrita sem texta</button><button class="sec" id="se">Senda mælingu</button></div>`;
+  const prt=(offer)=>{document.body.classList.toggle('p-offer',offer);$('ptitle').textContent=offer?'Tilboðsskrá':'Mælingablað';const t=document.title;document.title=(offer?'Tilboðsskrá':'Mælingablað')+' – '+p.name;
+    const done=()=>{document.body.classList.remove('p-offer');document.title=t;removeEventListener('afterprint',done)};addEventListener('afterprint',done);window.print()};
+  $('pr1').onclick=()=>prt(true);$('pr2').onclick=()=>prt(false);
   if($('pw2'))$('pw2').onchange=e=>{p.work=e.target.value;p.updated=Date.now();save();vSheet(p)};
   app.querySelectorAll('[data-c]').forEach(el=>el.onchange=()=>{s.coats[el.dataset.c]=num(el.value)||1;save();vSheet(p)});
   app.querySelectorAll('[data-s]').forEach(el=>el.onchange=()=>{s.spread[el.dataset.s]=num(el.value)||8;save();vSheet(p)});
@@ -447,7 +475,7 @@ function vSheet(p){
 function offerCard(p){
   const L=offerLines(p),tot=L.reduce((a,l)=>a+l.total,0),miss=L.filter(l=>!l.price).length;
   const works=[...new Set(L.map(l=>l.work))];
-  return `<div class="card"><div class="row" style="align-items:end"><h2 class="sp" style="margin:0">Tilboðsskrá</h2><div style="min-width:170px"><label>Verkgerð verksins</label>${workSel(p.work,'id="pw2"')}</div></div>
+  return `<div class="card" id="offercard"><h2 class="psec">Tilboðsskrá</h2><div class="row noprint" style="align-items:end"><h2 class="sp" style="margin:0">Tilboðsskrá</h2><div style="min-width:170px"><label>Verkgerð verksins</label>${workSel(p.work,'id="pw2"')}</div></div>
    ${L.length?`<div class="scroll" style="margin-top:10px"><table><tr><th>Liður</th><th>Magn</th><th>Ein.</th><th>Ein.verð</th><th>Samtals</th></tr>
    ${p.rooms.map(r=>{const ls=L.filter(l=>l.area===r.name);return ls.length?`<tr><td colspan="5" style="font-weight:700;padding-top:12px">${esc(r.name)}${works.length>1?` <small style="color:var(--mut);font-weight:600">· ${esc(ls[0].work)}</small>`:''}</td></tr>`+ls.map(l=>`<tr><td>${esc(l.name)}</td><td>${f(l.qty)}</td><td>${l.unit}</td><td class="${l.price?'':'mut'}">${l.price?kr(l.price):'–'}</td><td>${l.price?kr(l.total):''}</td></tr>`).join(''):''}).join('')}
    <tr class="sum"><td>Samtals m/vsk</td><td></td><td></td><td></td><td>${kr(tot)}</td></tr>
@@ -502,11 +530,14 @@ function vSettings(){
       ${PCATS.map(([nm,u])=>`<div><label>${nm} (kr./${u})</label><input class="num" inputmode="numeric" data-p="${esc(nm)}" value="${w.prices?.[nm]?num(w.prices[nm]):''}"></div>`).join('')}</div>`).join('')||'<div class="empty">Engin verkgerð.</div>'}
      <div class="row" style="margin-top:10px"><input id="wn" class="sp" placeholder="T.d. Sandspörslun og málun"><button id="wa">+ Verkgerð</button></div>
     </div>
+    <div class="card"><h2>Fyrirtækið (á útprentun)</h2><p class="sub" style="font-size:14px">Birtist efst á prentaðri tilboðsskrá og mælingablaði.</p>
+     <div class="row">${[['name','Nafn fyrirtækis'],['kt','Kennitala'],['phone','Sími'],['email','Netfang']].map(([k,l])=>`<div class="sp" style="min-width:150px"><label>${l}</label><input data-co="${k}" value="${esc((s.company||{})[k]||'')}"></div>`).join('')}</div></div>
     <div class="card"><h2>Efnisáætlun (sjálfgefið)</h2>
     ${[['vegg','Veggir'],['loft','Loft']].map(([k,n])=>`<div class="row" style="margin-bottom:8px"><b style="width:70px">${n}</b><div class="sp"><label>Umferðir</label><input class="num" inputmode="decimal" data-c="${k}" value="${f(s.coats[k],0)}"></div><div class="sp"><label>m²/l</label><input class="num" inputmode="decimal" data-s="${k}" value="${f(s.spread[k],1)}"></div></div>`).join('')}</div>`;
     app.querySelectorAll('.wk').forEach(row=>{const w=s.works[+row.dataset.i];w.prices=w.prices||{};
       row.querySelector('[data-w]').onchange=e=>{w.name=e.target.value.trim()||w.name;save()};
       row.querySelectorAll('[data-p]').forEach(el=>el.onchange=()=>{const v=num(el.value);if(v>0)w.prices[el.dataset.p]=v;else delete w.prices[el.dataset.p];save();toast('Vistað')})});
+    app.querySelectorAll('[data-co]').forEach(el=>el.onchange=()=>{s.company=s.company||{};s.company[el.dataset.co]=el.value.trim();save();toast('Vistað')});
     app.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const w=s.works[+b.dataset.wd];ask('Eyða verkgerðinni „'+w.name+'“?','Eyða',()=>{s.works=s.works.filter(x=>x!==w);save();draw()})});
     const add=()=>{const n=$('wn').value.trim();if(!n){$('wn').focus();return}s.works.push({id:uid(),name:n,prices:{}});save();draw()};
     $('wa').onclick=add;$('wn').onkeydown=e=>{if(e.key==='Enter')add()};

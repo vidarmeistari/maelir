@@ -1,1 +1,1 @@
-{"name":"Þekja – mælir","short_name":"Þekja mælir","start_url":"./","display":"standalone","background_color":"#152D4C","theme_color":"#152D4C","lang":"is","icons":[{"src":"brand/mark.webp","sizes":"259x320","type":"image/webp"}]}
+{"name":"Þekja – mælir","short_name":"Þekja mælir","start_url":"./","display":"standalone","background_color":"#152D4C","theme_color":"#152D4C","lang":"is","icons":[{"src":"brand/icon192.png","sizes":"192x192","type":"image/png"},{"src":"brand/icon512.png","sizes":"512x512","type":"image/png"}]}

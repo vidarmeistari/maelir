@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101B2B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stimpilklukka">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Stimpilklukka</title>
+<style>
+:root{--bg:#101B2B;--ink:#EAF1FB;--mut:#9FB1C7;--acc:#5B8CF0;--acc-ink:#0B1426;--trk:rgba(255,255,255,.09);--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--bad:#F08A8A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px))}
+main{max-width:460px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px}
+.who{background:none;border:0;color:var(--mut);padding:8px 2px;font-size:15px}
+.date{font-size:13px;color:var(--mut);text-align:right}
+.dial{position:relative;width:min(76vw,290px);aspect-ratio:1;margin:12px auto 6px}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring{fill:none;stroke-width:9;stroke-linecap:round}
+.ring.trk{stroke:var(--trk)}.ring.prg{stroke:var(--acc);transition:stroke-dashoffset .9s linear}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.time{font-size:44px;font-weight:600;font-variant-numeric:tabular-nums}
+.lbl{font-size:13px;color:var(--mut);margin-top:2px}
+.lnk{background:none;border:0;color:var(--acc);font-size:13px;text-decoration:underline;padding:6px}
+.big{display:block;width:100%;border:0;border-radius:14px;padding:18px;font-size:18px;font-weight:600;margin:14px 0 6px}
+.big.in{background:var(--acc);color:var(--acc-ink)}.big.out{background:#F2F5FA;color:#101B2B}
+.pick{font-size:13px;color:var(--mut);margin:14px 2px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid rgba(255,255,255,.2);background:transparent;padding:9px 14px;border-radius:999px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.chip.more{border-style:dashed;color:var(--mut)}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 6px}
+.sum div{background:var(--card);border-radius:12px;padding:10px 8px;text-align:center}
+.sum b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.sum span{font-size:12px;color:var(--mut)}
+h2{font-size:13px;color:var(--mut);font-weight:500;margin:20px 2px 6px;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;justify-content:space-between;gap:10px;padding:11px 4px;border-top:1px solid var(--line);font-size:14px;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
+.row small{display:block;color:var(--mut);font-size:12px}
+.row .sent{color:#7BD6A0;font-size:12px}
+.warn{background:rgba(240,170,60,.15);border:1px solid rgba(240,170,60,.5);color:#F6C879;border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.btn{color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:12px;padding:13px 10px;font-size:15px;text-align:center}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.btn.full{grid-column:1/-1}
+.note{font-size:13px;color:var(--mut)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:#17263B;border-radius:18px 18px 0 0;width:100%;max-width:460px;max-height:92vh;overflow:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0 0 12px;font-size:18px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;background:rgba(255,255,255,.07);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:14px;color:var(--ink);background:var(--card);border-radius:10px;padding:10px;margin-top:12px}
+.err{color:var(--bad);font-size:14px;margin-top:8px;min-height:1em}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#EAF1FB;color:#101B2B;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="modal"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+'use strict';
+/* ---------- stillingar ---------- */
+var VIDAR_TEL='8478568', VIDAR_MAIL='vidarmeistari@gmail.com';
+var DAY_H=8;
+/* ---------- geymsla (aðeins í þessum síma) ---------- */
+var K='stimpill_v1';
+var S={name:'',jobs:[],timer:null,entries:[],job:'',lastSent:''};
+function load(){try{var j=JSON.parse(localStorage.getItem(K)||'null');if(j)for(var k in j)S[k]=j[k]}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Næ ekki að vista í símanum')}}
+load();
+/* tenglar frá Viðari: ?nafn=Bjarki&verk=Austurvegur 11;Trölladalur 5 */
+(function(){try{var q=new URLSearchParams(location.search),ch=false;
+  if(q.get('nafn')&&!S.name){S.name=q.get('nafn');ch=true}
+  if(q.get('verk')){var add=q.get('verk').split(/[;|]/).map(function(x){return x.trim()}).filter(Boolean);add.forEach(function(v){if(S.jobs.indexOf(v)<0)S.jobs.push(v)});if(!S.job&&add[0])S.job=add[0];ch=true}
+  if(ch){save();history.replaceState(null,'',location.pathname)}}catch(e){}})();
+if(!S.name)S.name='Bjarki';
+/* ---------- hjálparföll ---------- */
+var $=function(s,r){return(r||document).querySelector(s)};
+var pad=function(n){return String(n).padStart(2,'0')};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var ymd=function(d){d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var hm=function(d){d=new Date(d);return pad(d.getHours())+':'+pad(d.getMinutes())};
+var fd=function(s){return s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4)};
+var hms=function(ms){var t=Math.max(0,Math.floor(ms/1000));return pad(Math.floor(t/3600))+':'+pad(Math.floor(t%3600/60))+':'+pad(t%60)};
+var rid=function(){return Math.random().toString(36).slice(2,7)};
+var r2=function(n){return Math.round(n*100)/100};
+var num=function(n){return String(r2(n)).replace('.',',')};
+var DAGAR=['sunnudagur','mánudagur','þriðjudagur','miðvikudagur','fimmtudagur','föstudagur','laugardagur'];
+var MAN=['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},2600)}
+function hoursOf(date,tin,tout,pause){
+  var s=new Date(date+'T'+tin),e=new Date(date+'T'+tout);
+  if(isNaN(+s)||isNaN(+e))return null;
+  if(e<=s)e=new Date(+e+864e5);
+  var ms=e-s-(+pause||0)*6e4;return ms>0?r2(ms/36e5):0;
+}
+function ring(frac){var r=140,c=2*Math.PI*r;return '<svg viewBox="0 0 300 300" aria-hidden="true"><circle class="ring trk" cx="150" cy="150" r="'+r+'"/><circle class="ring prg" id="rg" cx="150" cy="150" r="'+r+'" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-Math.min(1,frac))+'"/></svg>'}
+/* ---------- aðalsíða ---------- */
+function render(){
+  var t=S.timer,now=new Date(),el=t?Date.now()-new Date(t.start):0;
+  var td=ymd(now),mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));var ms=ymd(mon);
+  var tH=0,wH=0,unsent=0;
+  S.entries.forEach(function(e){if(e.date===td)tH+=e.hours;if(e.date>=ms&&e.date<=td)wH+=e.hours;if(!e.sent)unsent++});
+  var run=el/36e5;
+  var jobs=S.jobs.slice();if(S.job&&jobs.indexOf(S.job)<0)jobs.unshift(S.job);
+  var sel=t?t.job:S.job;
+  var chips='<div class="pick">Verk</div><div class="chips">'+jobs.map(function(j){return '<button class="chip" aria-pressed="'+(j===sel)+'" data-a="job" data-v="'+esc(j)+'">'+esc(j)+'</button>'}).join('')+'<button class="chip more" data-a="addjob">'+(jobs.length?'Annað verk…':'+ Bæta við verki')+'</button></div>';
+  var rec=S.entries.slice().sort(function(a,b){return (b.date+b.tin).localeCompare(a.date+a.tin)}).slice(0,8);
+  document.getElementById('app').innerHTML=
+   '<div class="top"><button class="who" data-a="name">'+esc(S.name)+' ✎</button><div class="date">'+DAGAR[now.getDay()]+' '+now.getDate()+'. '+MAN[now.getMonth()]+'</div></div>'+
+   '<div class="dial">'+ring(run/DAY_H)+'<div class="mid">'+(t?'<div class="time" id="tm">'+hms(el)+'</div><div class="lbl">Stimplaður inn kl. '+hm(t.start)+'</div><button class="lnk" data-a="editstart">Breyta innstimplun</button>':'<div class="time" id="tm">'+hm(now)+'</div><div class="lbl">Ekki stimplaður inn</div>')+'</div></div>'+
+   (t&&run>12?'<div class="warn">Stimplunin hefur staðið í meira en 12 klst. Gleymdist að stimpla út? Þú getur leiðrétt tímann þegar þú stimplar út.</div>':'')+
+   (t?'<button class="big out" data-a="out">Stimpla út</button>':'<button class="big in" data-a="in">Stimpla inn</button>')+
+   chips+
+   '<div class="sum"><div><b>'+num(tH+(t&&ymd(t.start)===td?run:0))+'</b><span>Í dag (klst.)</span></div><div><b>'+num(wH+(t?run:0))+'</b><span>Vikan (klst.)</span></div></div>'+
+   '<h2><span>Mínir tímar</span><span class="note">'+(unsent?unsent+' ósend'+(unsent==1?'ur':'ir'):'allt sent')+'</span></h2>'+
+   (rec.length?rec.map(function(e){return '<button class="row" data-a="edit" data-v="'+e.id+'"><div>'+fd(e.date)+' · '+e.tin+'–'+e.tout+(e.pause?' · pása '+e.pause+' mín':'')+'<small>'+esc(e.job||'Ekkert verk')+(e.note?' · '+esc(e.note):'')+'</small></div><div style="text-align:right"><b>'+num(e.hours)+' klst.</b>'+(e.sent?'<small class="sent">sent ✓</small>':'')+'</div></button>'}).join(''):'<p class="note">Engar skráðar færslur ennþá.</p>')+
+   '<div class="act"><button class="btn pri full" data-a="send"'+(unsent?'':' disabled style="opacity:.45"')+'>Senda Viðari tímana'+(unsent?' ('+unsent+')':'')+'</button>'+
+   '<button class="btn" data-a="manual">+ Skrá tíma handvirkt</button><button class="btn" data-a="all">Allar færslur</button></div>'+
+   '<p class="note" style="margin-top:16px">Tímarnir vistast aðeins í þessum síma. Ýttu á „Senda Viðari“ reglulega (t.d. í lok hverrar viku) svo ekkert tapist.</p>';
+}
+function tick(){
+  if(modalOpen())return;
+  var t=S.timer,e=$('#tm'),r=$('#rg');
+  if(!e)return;
+  if(t){var el=Date.now()-new Date(t.start);e.textContent=hms(el);if(r){var c=+r.getAttribute('stroke-dasharray');r.setAttribute('stroke-dashoffset',c*(1-Math.min(1,el/36e5/DAY_H)))}}
+  else e.textContent=hm(new Date());
+}
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!modalOpen())render()});
+/* ---------- gluggar ---------- */
+function modalOpen(){return !!$('#modal').firstChild}
+function closeM(){$('#modal').innerHTML='';render()}
+function sheet(html){$('#modal').innerHTML='<div class="scrim" data-a="scrim"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>'}
+function jobSelect(cur){var js=S.jobs.slice();if(cur&&js.indexOf(cur)<0)js.unshift(cur);return '<label>Verk</label><input name="job" list="jl" value="'+esc(cur||'')+'" placeholder="T.d. Austurvegur 11"><datalist id="jl">'+js.map(function(j){return '<option value="'+esc(j)+'">'}).join('')+'</datalist>'}
+function entryForm(o){
+  entryForm.cur=o.id||null;
+  sheet('<h3>'+o.title+'</h3><form id="f" novalidate>'+
+   '<label>Dagsetning</label><input type="date" name="date" value="'+o.date+'" required>'+
+   '<div class="two"><div><label>Inn</label><input type="time" name="tin" value="'+(o.tin||'')+'" required></div><div><label>Út</label><input type="time" name="tout" value="'+(o.tout||'')+'" required></div></div>'+
+   '<label>Pása (mín)</label><div class="two"><input type="number" inputmode="numeric" min="0" step="5" name="pause" value="'+(o.pause||0)+'"><button type="button" class="btn" data-a="p30">+ 30 mín</button></div>'+
+   '<div class="hint" id="hh"></div>'+
+   jobSelect(o.job)+
+   '<label>Athugasemd (t.d. svæði, hæð)</label><input name="note" value="'+esc(o.note||'')+'" placeholder="Valfrjálst">'+
+   '<div class="err" id="er"></div>'+
+   '<div class="act"><button type="submit" class="btn pri full">'+o.saveLabel+'</button>'+(o.del?'<button type="button" class="btn full" data-a="del" style="color:var(--bad)">'+o.del+'</button>':'')+'<button type="button" class="btn full" data-a="close">Hætta við</button></div></form>');
+  var f=$('#f'),calc=function(){var h=hoursOf(f.date.value,f.tin.value,f.tout.value,f.pause.value);$('#hh').textContent=h==null?'Veldu inn- og útstimpiltíma':h>0?'Samtals '+num(h)+' klst.':'Tíminn er of stuttur eftir pásu'};
+  ['date','tin','tout','pause'].forEach(function(n){f[n].addEventListener('input',calc)});calc();
+  f.addEventListener('submit',function(ev){ev.preventDefault();
+    var h=hoursOf(f.date.value,f.tin.value,f.tout.value,f.pause.value);
+    if(!f.date.value||h==null||h<=0){$('#er').textContent='Athugaðu dagsetningu og tíma.';return}
+    if(h>24){$('#er').textContent='Meira en 24 klst. – athugaðu tímana.';return}
+    var job=f.job.value.trim();
+    var ent={id:o.id||rid(),date:f.date.value,tin:f.tin.value,tout:f.tout.value,pause:+f.pause.value||0,hours:h,job:job,note:f.note.value.trim(),sent:false};
+    if(o.id){var i=S.entries.findIndex(function(x){return x.id===o.id});if(i>=0){ent.sent=false;S.entries[i]=ent}}else S.entries.push(ent);
+    if(job){if(S.jobs.indexOf(job)<0)S.jobs.push(job);S.job=job}
+    if(o.stop)S.timer=null;
+    save();$('#modal').innerHTML='';render();toast(o.stop?'Stimplaður út · '+num(h)+' klst.':'Vistað');
+  });
+}
+/* ---------- aðgerðir ---------- */
+var A={
+ scrim:function(el,e){if(e.target===el)closeM()},
+ close:closeM,
+ job:function(el){var v=el.dataset.v;if(S.timer){S.timer.job=v}S.job=v;save();render()},
+ addjob:function(){sheet('<h3>Verk</h3><form id="f"><label>Heiti verks</label><input name="job" placeholder="T.d. Austurvegur 11" autofocus><div class="act"><button class="btn pri full" type="submit">Bæta við</button><button type="button" class="btn full" data-a="close">Hætta við</button></div></form>');
+   $('#f').addEventListener('submit',function(e){e.preventDefault();var v=this.job.value.trim();if(!v)return;if(S.jobs.indexOf(v)<0)S.jobs.push(v);S.job=v;if(S.timer)S.timer.job=v;save();closeM()})},
+ name:function(){sheet('<h3>Nafn</h3><form id="f"><label>Nafn (fer með tímunum)</label><input name="n" value="'+esc(S.name)+'"><div class="act"><button class="btn pri full" type="submit">Vista</button><button type="button" class="btn full" data-a="close">Hætta við</button></div></form>');
+   $('#f').addEventListener('submit',function(e){e.preventDefault();var v=this.n.value.trim();if(v){S.name=v;save()}closeM()})},
+ in:function(){S.timer={start:new Date().toISOString(),job:S.job||''};save();render();toast('Stimplaður inn')},
+ editstart:function(){var t=S.timer;if(!t)return;
+   sheet('<h3>Breyta innstimplun</h3><form id="f"><label>Dagsetning</label><input type="date" name="d" value="'+ymd(t.start)+'"><label>Klukkan</label><input type="time" name="t" value="'+hm(t.start)+'"><div class="err" id="er"></div><div class="act"><button class="btn pri full" type="submit">Vista</button><button type="button" class="btn full" data-a="close">Hætta við</button><button type="button" class="btn full" data-a="cancelTimer" style="color:var(--bad)">Eyða stimplun</button></div></form>');
+   $('#f').addEventListener('submit',function(e){e.preventDefault();var d=new Date(this.d.value+'T'+this.t.value);if(isNaN(+d)||d>new Date()){$('#er').textContent='Ógild dagsetning eða tími í framtíð.';return}S.timer.start=d.toISOString();save();closeM()})},
+ cancelTimer:function(el){if(!el.dataset.ok){el.dataset.ok=1;el.textContent='Ýttu aftur til að eyða stimplun';return}S.timer=null;save();closeM();toast('Stimplun eytt')},
+ out:function(){var t=S.timer;if(!t)return;
+   var s=new Date(t.start),now=new Date();
+   entryForm({title:'Stimpla út',date:ymd(s),tin:hm(s),tout:hm(now),pause:0,job:t.job||S.job,note:'',saveLabel:'Stimpla út',stop:true,del:'Eyða stimplun (skrá ekkert)'})},
+ manual:function(){var d=new Date();entryForm({title:'Skrá tíma handvirkt',date:ymd(d),tin:'',tout:'',pause:0,job:S.job,note:'',saveLabel:'Skrá'})},
+ edit:function(el){var e=S.entries.find(function(x){return x.id===el.dataset.v});if(!e)return;
+   entryForm({id:e.id,title:'Breyta færslu',date:e.date,tin:e.tin,tout:e.tout,pause:e.pause,job:e.job,note:e.note,saveLabel:'Vista',del:'Eyða færslu'})},
+ p30:function(){var f=$('#f');f.pause.value=(+f.pause.value||0)+30;f.pause.dispatchEvent(new Event('input'))},
+ del:function(el){
+   if(!el.dataset.ok){el.dataset.ok=1;el.textContent='Ýttu aftur til að eyða';return}
+   if(entryForm.cur){S.entries=S.entries.filter(function(x){return x.id!==entryForm.cur});save();closeM();toast('Færslu eytt')}
+   else{S.timer=null;save();closeM();toast('Stimplun eytt')}
+ },
+ all:function(){
+   var list=S.entries.slice().sort(function(a,b){return (b.date+b.tin).localeCompare(a.date+a.tin)});
+   var tot=list.reduce(function(a,e){return a+e.hours},0);
+   sheet('<h3>Allar færslur</h3><p class="note">'+list.length+' færslur · '+num(tot)+' klst. samtals</p>'+
+    (list.length?list.map(function(e){return '<button class="row" data-a="edit" data-v="'+e.id+'"><div>'+fd(e.date)+' · '+e.tin+'–'+e.tout+(e.pause?' · pása '+e.pause+' mín':'')+'<small>'+esc(e.job||'Ekkert verk')+(e.note?' · '+esc(e.note):'')+'</small></div><div style="text-align:right"><b>'+num(e.hours)+' klst.</b>'+(e.sent?'<small class="sent">sent ✓</small>':'')+'</div></button>'}).join(''):'')+
+    '<div class="act"><button class="btn full" data-a="resend">Senda allar færslur aftur (líka sendar)</button><button class="btn full" data-a="close">Loka</button></div>')},
+ send:function(){sendDialog(S.entries.filter(function(e){return !e.sent}))},
+ resend:function(){sendDialog(S.entries.slice())}
+};
+/* ---------- senda ---------- */
+function msgText(list){
+  var L=list.slice().sort(function(a,b){return (a.date+a.tin).localeCompare(b.date+b.tin)});
+  var tot=L.reduce(function(a,e){return a+e.hours},0);
+  var out='Tímar – '+S.name+'\n';
+  L.forEach(function(e){out+=fd(e.date)+' · '+(e.job||'(ekkert verk)')+' · '+e.tin+'–'+e.tout+(e.pause?' · pása '+e.pause+' mín':'')+' · '+num(e.hours)+' klst.'+(e.note?' · '+e.note:'')+' ['+e.id+']\n'});
+  out+='Samtals: '+num(tot)+' klst. ('+L.length+' '+(L.length==1?'færsla':'færslur')+')';
+  return out;
+}
+function markSent(list){var ids={};list.forEach(function(e){ids[e.id]=1});S.entries.forEach(function(e){if(ids[e.id])e.sent=true});S.lastSent=new Date().toISOString();save()}
+function sendDialog(list){
+  if(!list.length){toast('Ekkert til að senda');return}
+  var txt=msgText(list);
+  sheet('<h3>Senda Viðari</h3><p class="note">'+list.length+' '+(list.length==1?'færsla':'færslur')+' fara í skilaboðin. Veldu hvernig þú vilt senda þau:</p><pre style="white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:rgba(255,255,255,.06);border-radius:10px;padding:10px;max-height:34vh;overflow:auto">'+esc(txt)+'</pre>'+
+   '<div class="act">'+(navigator.share?'<button class="btn pri full" data-a="share">Deila (WhatsApp, Messenger…)</button>':'')+
+   '<a class="btn" style="text-decoration:none" href="sms:'+VIDAR_TEL+'?&body='+encodeURIComponent(txt)+'" data-a="viaSms">SMS</a>'+
+   '<a class="btn" style="text-decoration:none" href="mailto:'+VIDAR_MAIL+'?subject='+encodeURIComponent('Tímar – '+S.name)+'&body='+encodeURIComponent(txt)+'" data-a="viaMail">Tölvupóstur</a>'+
+   '<button class="btn full" data-a="copy">Afrita texta</button><button class="btn full" data-a="close">Hætta við</button></div>'+
+   '<p class="note" style="margin-top:12px">Færslurnar merkjast „sent“ þegar þú velur leið. Þú getur alltaf sent aftur.</p>');
+  sendDialog.list=list;sendDialog.txt=txt;
+}
+A.share=function(){var L=sendDialog.list,T=sendDialog.txt;navigator.share({title:'Tímar – '+S.name,text:T}).then(function(){markSent(L);closeM();toast('Sent')}).catch(function(){})};
+A.copy=function(){var L=sendDialog.list,T=sendDialog.txt;
+  var done=function(){markSent(L);closeM();toast('Afritað – límdu í skilaboð til Viðars')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(T).then(done,function(){fallbackCopy(T);done()});else{fallbackCopy(T);done()}};
+function fallbackCopy(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
+A.viaSms=function(){markSent(sendDialog.list);setTimeout(closeM,300);return 'native'};
+A.viaMail=A.viaSms;
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-a]');if(!el)return;
+  var fn=A[el.dataset.a];if(!fn)return;
+  fn(el,e);
+});
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+render();
+window.__S=S;
+})();
+</script>
+</body>
+</html>

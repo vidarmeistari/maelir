@@ -74,7 +74,7 @@ var VIDAR_TEL='8478568', VIDAR_MAIL='vidarmeistari@gmail.com';
 var DAY_H=8;
 /* ---------- geymsla (aðeins í þessum síma) ---------- */
 var K='stimpill_v1';
-var S={name:'',jobs:[],timer:null,entries:[],job:'',lastSent:''};
+var S={name:'',jobs:[],timer:null,entries:[],job:'',lastSent:'',endpoint:'',key:'',dels:[]};
 function load(){try{var j=JSON.parse(localStorage.getItem(K)||'null');if(j)for(var k in j)S[k]=j[k]}catch(e){}}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Næ ekki að vista í símanum')}}
 load();
@@ -82,6 +82,8 @@ load();
 (function(){try{var q=new URLSearchParams(location.search),ch=false;
   if(q.get('nafn')&&!S.name){S.name=q.get('nafn');ch=true}
   if(q.get('verk')){var add=q.get('verk').split(/[;|]/).map(function(x){return x.trim()}).filter(Boolean);add.forEach(function(v){if(S.jobs.indexOf(v)<0)S.jobs.push(v)});if(!S.job&&add[0])S.job=add[0];ch=true}
+  if(q.get('slod')){S.endpoint=q.get('slod');ch=true}
+  if(q.get('lykill')){S.key=q.get('lykill');ch=true}
   if(ch){save();history.replaceState(null,'',location.pathname)}}catch(e){}})();
 if(!S.name)S.name='Bjarki';
 /* ---------- hjálparföll ---------- */
@@ -123,11 +125,11 @@ function render(){
    (t?'<button class="big out" data-a="out">Stimpla út</button>':'<button class="big in" data-a="in">Stimpla inn</button>')+
    chips+
    '<div class="sum"><div><b>'+num(tH+(t&&ymd(t.start)===td?run:0))+'</b><span>Í dag (klst.)</span></div><div><b>'+num(wH+(t?run:0))+'</b><span>Vikan (klst.)</span></div></div>'+
-   '<h2><span>Mínir tímar</span><span class="note">'+(unsent?unsent+' ósend'+(unsent==1?'ur':'ir'):'allt sent')+'</span></h2>'+
+   '<h2><span>Mínir tímar</span><span class="note">'+(unsent?unsent+' ósend'+(unsent==1?'ur':'ir')+(S.endpoint?' · bíður':''):(S.endpoint?'allt komið til Viðars ✓':'allt sent'))+'</span></h2>'+
    (rec.length?rec.map(function(e){return '<button class="row" data-a="edit" data-v="'+e.id+'"><div>'+fd(e.date)+' · '+e.tin+'–'+e.tout+(e.pause?' · pása '+e.pause+' mín':'')+'<small>'+esc(e.job||'Ekkert verk')+(e.note?' · '+esc(e.note):'')+'</small></div><div style="text-align:right"><b>'+num(e.hours)+' klst.</b>'+(e.sent?'<small class="sent">sent ✓</small>':'')+'</div></button>'}).join(''):'<p class="note">Engar skráðar færslur ennþá.</p>')+
-   '<div class="act"><button class="btn pri full" data-a="send"'+(unsent?'':' disabled style="opacity:.45"')+'>Senda Viðari tímana'+(unsent?' ('+unsent+')':'')+'</button>'+
+   '<div class="act"><button class="btn pri full" data-a="send"'+(unsent?'':' disabled style="opacity:.45"')+'>'+(S.endpoint?'Senda núna':'Senda Viðari tímana')+(unsent?' ('+unsent+')':'')+'</button>'+
    '<button class="btn" data-a="manual">+ Skrá tíma handvirkt</button><button class="btn" data-a="all">Allar færslur</button></div>'+
-   '<p class="note" style="margin-top:16px">Tímarnir vistast aðeins í þessum síma. Ýttu á „Senda Viðari“ reglulega (t.d. í lok hverrar viku) svo ekkert tapist.</p>';
+   (S.endpoint?'<p class="note" style="margin-top:16px">Tímarnir sendast sjálfkrafa til Viðars þegar þú stimplar út og síminn er nettengdur. Ef netið vantar sendast þeir um leið og það kemur aftur.</p>':'<p class="note" style="margin-top:16px">Tímarnir vistast aðeins í þessum síma. Ýttu á „Senda Viðari“ reglulega (t.d. í lok hverrar viku) svo ekkert tapist.</p>');
 }
 function tick(){
   if(modalOpen())return;
@@ -137,7 +139,7 @@ function tick(){
   else e.textContent=hm(new Date());
 }
 setInterval(tick,1000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&!modalOpen())render()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){if(!modalOpen())render();sync()}});
 /* ---------- gluggar ---------- */
 function modalOpen(){return !!$('#modal').firstChild}
 function closeM(){$('#modal').innerHTML='';render()}
@@ -165,7 +167,7 @@ function entryForm(o){
     if(o.id){var i=S.entries.findIndex(function(x){return x.id===o.id});if(i>=0){ent.sent=false;S.entries[i]=ent}}else S.entries.push(ent);
     if(job){if(S.jobs.indexOf(job)<0)S.jobs.push(job);S.job=job}
     if(o.stop)S.timer=null;
-    save();$('#modal').innerHTML='';render();toast(o.stop?'Stimplaður út · '+num(h)+' klst.':'Vistað');
+    save();$('#modal').innerHTML='';render();sync();toast(o.stop?'Stimplaður út · '+num(h)+' klst.':'Vistað');
   });
 }
 /* ---------- aðgerðir ---------- */
@@ -191,7 +193,7 @@ var A={
  p30:function(){var f=$('#f');f.pause.value=(+f.pause.value||0)+30;f.pause.dispatchEvent(new Event('input'))},
  del:function(el){
    if(!el.dataset.ok){el.dataset.ok=1;el.textContent='Ýttu aftur til að eyða';return}
-   if(entryForm.cur){S.entries=S.entries.filter(function(x){return x.id!==entryForm.cur});save();closeM();toast('Færslu eytt')}
+   if(entryForm.cur){var gone=S.entries.filter(function(x){return x.id===entryForm.cur})[0];S.entries=S.entries.filter(function(x){return x.id!==entryForm.cur});if(gone&&gone.sent&&S.endpoint)S.dels.push(gone.id);save();closeM();toast('Færslu eytt');sync()}
    else{S.timer=null;save();closeM();toast('Stimplun eytt')}
  },
  all:function(){
@@ -200,9 +202,28 @@ var A={
    sheet('<h3>Allar færslur</h3><p class="note">'+list.length+' færslur · '+num(tot)+' klst. samtals</p>'+
     (list.length?list.map(function(e){return '<button class="row" data-a="edit" data-v="'+e.id+'"><div>'+fd(e.date)+' · '+e.tin+'–'+e.tout+(e.pause?' · pása '+e.pause+' mín':'')+'<small>'+esc(e.job||'Ekkert verk')+(e.note?' · '+esc(e.note):'')+'</small></div><div style="text-align:right"><b>'+num(e.hours)+' klst.</b>'+(e.sent?'<small class="sent">sent ✓</small>':'')+'</div></button>'}).join(''):'')+
     '<div class="act"><button class="btn full" data-a="resend">Senda allar færslur aftur (líka sendar)</button><button class="btn full" data-a="close">Loka</button></div>')},
- send:function(){sendDialog(S.entries.filter(function(e){return !e.sent}))},
- resend:function(){sendDialog(S.entries.slice())}
+ send:function(){if(S.endpoint)sync(true);else sendDialog(S.entries.filter(function(e){return !e.sent}))},
+ resend:function(){if(S.endpoint){S.entries.forEach(function(e){e.sent=false});save();closeM();sync(true)}else sendDialog(S.entries.slice())}
 };
+/* ---------- sjálfvirk sending til Viðars (Google Sheets um Apps Script) ---------- */
+var syncing=false;
+function sync(manual){
+  if(!S.endpoint){return}
+  var pend=S.entries.filter(function(e){return !e.sent});
+  if(!pend.length&&!S.dels.length){if(manual)toast('Allt er komið til Viðars');return}
+  if(syncing)return;syncing=true;
+  var body=JSON.stringify({key:S.key,name:S.name,entries:pend.map(function(e){return {id:e.id,date:e.date,tin:e.tin,tout:e.tout,pause:e.pause,hours:e.hours,job:e.job,note:e.note}}),deleted:S.dels.slice()});
+  fetch(S.endpoint,{method:'POST',body:body,redirect:'follow'}).then(function(r){return r.json()}).then(function(j){
+    syncing=false;
+    if(!j||!j.ok){if(manual)toast('Viðtakandi hafnaði sendingunni'+(j&&j.error?': '+j.error:''));return}
+    var ok={};(j.saved||[]).forEach(function(id){ok[id]=1});
+    S.entries.forEach(function(e){if(ok[e.id])e.sent=true});
+    S.dels=S.dels.filter(function(id){return (j.deleted||[]).indexOf(id)<0});
+    S.lastSent=new Date().toISOString();save();if(!modalOpen())render();
+    if(manual)toast('Sent til Viðars ✓');
+  }).catch(function(){syncing=false;if(manual)toast('Næ ekki sambandi – reyndu aftur þegar netið er komið')});
+}
+window.addEventListener('online',function(){sync()});
 /* ---------- senda ---------- */
 function msgText(list){
   var L=list.slice().sort(function(a,b){return (a.date+a.tin).localeCompare(b.date+b.tin)});
@@ -237,7 +258,7 @@ document.addEventListener('click',function(e){
   fn(el,e);
 });
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
-render();
+render();sync();
 window.__S=S;
 })();
 </script>
